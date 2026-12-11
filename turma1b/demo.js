@@ -1,7 +1,7 @@
 // Demonstration data: a made-up class built around today's date, so the tour always shows "tomorrow", a test this
 // week, a menu and a TPC. Nothing here is real and nothing is sent to the server: the real class data stays behind
 // the SMS sign-in.
-import { DN, fmtH, mais, nomeDia, proximoDiaDeAulas, resumoDe } from "./agenda.js?v=3";
+import { DN, fmtH, mais, nomeDia, proximoDiaDeAulas, resumoDe } from "./agenda.js?v=4";
 import { CATALOGO, FONTE_CATALOGO } from "./atividades.js?v=1";
 
 export function turmaDemo(hoje) {
@@ -75,6 +75,7 @@ export function sessaoDemo(hoje) {
     discussoes: { atualizado: disc[ultimo].atualizado, dias: lista, ultimo: { dia: ultimo, ...disc[ultimo] },
       whatsapp: { ligado: true, desde: agora - 3 * 864e5, visto: agora - 2 * 60e3, okEm: agora - 2 * 60e3, motivo: "" } },
     discussoesDias: disc,
+    reunioes: { minhas: [{ id: "demo-reuniao", crianca: "Criança exemplo", data: dias[1], ini: "17:30", fim: "17:45", local: "Sala da turma (exemplo)", fonte: "Demonstração fictícia", estado: "confirmada", atualizado: agora, versao: 1 }] },
     atividades: { catalogo: CATALOGO, fonte: FONTE_CATALOGO, minhas: [
       { id: "judo", nome: "Judo", dias: [1, 3], ini: "16:20", fim: "17:00", desde },
       { id: "estudo", nome: "Estudo", dias: [2, 4], ini: "16:00", fim: "17:30", desde },

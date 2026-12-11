@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Figtree:wght@400;500;600;700&family=Caveat:wght@500;700&display=swap">
 <link rel="stylesheet" href="estilo.css?v=3">
-<link rel="stylesheet" href="acabamento.css?v=1">
+<link rel="stylesheet" href="acabamento.css?v=2">
 <link rel="stylesheet" href="detalhes.css?v=1">
 <link rel="stylesheet" href="guia.css?v=9">
 </head>
@@ -84,6 +84,12 @@
       <img class="notebook-art" src="caderno.svg" alt="" width="420" height="330" aria-hidden="true">
       <div class="hero-footnote"><span class="tiny-check" aria-hidden="true">✓</span>Horários, testes, almoço e avisos. Num só sítio.</div>
     </header>
+
+    <section class="card reunioes" id="c-reunioes" aria-labelledby="reunioes-titulo">
+      <div class="reunioes-cab"><div><p class="eyebrow">Só os encarregados associados veem</p><h2 id="reunioes-titulo">A reunião do seu filho</h2></div><button class="btn" type="button" id="reunioes-atualizar">Atualizar</button></div>
+      <div id="reunioes-lista"></div>
+      <p class="fonte" id="reunioes-estado" role="status"></p>
+    </section>
 
     <div class="overview-layout">
     <div class="card amanha" id="c-amanha">
@@ -236,16 +242,17 @@
         <li>Os temas do grupo de WhatsApp da turma, resumidos pela Daniela: sem nomes e sem nada sobre uma criança.</li>
         <li>Os aniversários que as famílias acrescentam: só o primeiro nome da criança e a data (e, se quiserem, o local e a hora da festa). Toda a turma os vê.</li>
         <li>As atividades do seu filho: só a sua família as vê.</li>
+        <li>As reuniões individuais: criança, dia, hora, local e fonte. Só aparecem aos encarregados associados pelo Pedro e no respetivo calendário privado.</li>
       </ul></div>
       <div class="list no"><h3>✕ O que nunca entra</h3><ul>
         <li>Nada do que é de cada criança: notas, faltas, comportamento, caderneta, avaliações.</li>
-        <li>Fotografias das crianças, e nomes, além do primeiro nome nos aniversários.</li>
+        <li>Fotografias das crianças. Os nomes só aparecem nos aniversários e nas reuniões privadas dos respetivos encarregados.</li>
         <li>As mensagens do grupo de WhatsApp: a página só mostra os temas resumidos.</li>
         <li>Palavras-passe: nunca as pedimos.</li>
       </ul></div>
       <div class="list how"><h3>Quem vê e o que se guarda</h3><ul>
         <li>Só os números do grupo da turma entram, com um código por SMS.</li>
-        <li>Guardamos só o seu número (para entrar) e a data da última visita.</li>
+        <li>Guardamos os dados de acesso, as datas das visitas e os registos das funcionalidades que usa, como atividades e aniversários. As reuniões guardam a criança, o horário e os encarregados autorizados a vê-las.</li>
         <li>As perguntas à Daniela vão para a IA (Claude) só para obter a resposta e não ficam guardadas aqui.</li>
         <li>Para fazer os resumos, as mensagens do grupo ficam 30 dias no serviço da Daniela, também na União Europeia, e depois são apagadas.</li>
         <li id="regiao">O servidor fica na União Europeia.</li>
@@ -290,6 +297,6 @@
     <div class="tour-bts" id="tour-bts"></div>
   </div>
 </div>
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>

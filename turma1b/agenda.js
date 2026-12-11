@@ -36,6 +36,12 @@ export function itens(D, iso) {
   const avisos = (D.avisos || []).filter((a) => a.data === iso);
   const aniversarios = (D.aniversarios || []).filter((a) => a.data === iso);
   const comAvisos = () => {
+    // Supplied only by the authenticated family's API; include appointments during holidays and weekends too.
+    for (const r of D.minhasReunioes || []) if (r.data === iso && r.estado === "confirmada") {
+      add({ t: "reuniao", titulo: `Reunião · ${r.crianca}`, ini: r.ini, fim: r.fim || null, allday: true,
+        det: `Reunião individual às ${fmtH(r.ini)}${r.fim ? `, até às ${fmtH(r.fim)}` : ""}. Só os encarregados de educação associados veem esta reunião.`,
+        local: r.local || "", fonte: r.fonte, reuniao: r.id });
+    }
     for (const a of avisos) {
       if (a.tipo === "teste" && (D.testes || []).some((x) => x.data === iso && a.titulo.toLowerCase().includes(x.disciplina.toLowerCase()))) continue;
       add({ t: TIPO_AVISO[a.tipo] || "evento", titulo: a.tipo === "tpc" ? `TPC · ${a.titulo}` : a.titulo, ini: a.ini || null, fim: a.fim || a.ini || null, allday: true, det: a.det || "",
@@ -84,7 +90,7 @@ export function itens(D, iso) {
   return comAvisos();
 }
 
-export const destaque = (e) => ["teste", "feriado", "evento", "atend", "tpc", "aniversario"].includes(e.t);
+export const destaque = (e) => ["teste", "feriado", "evento", "atend", "tpc", "aniversario", "reuniao"].includes(e.t);
 
 export function proximosTestes(D, desde) {
   const fixos = (D.testes || []).filter((x) => x.data >= desde).map((x) => ({ data: x.data, titulo: `Teste de ${x.disciplina}`, disciplina: x.disciplina, ini: x.ini }));

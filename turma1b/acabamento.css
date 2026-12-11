@@ -1,4 +1,25 @@
 /* The class notebook: presentation only. The original app owns every interaction. */
+.reunioes-cab { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.reunioes-cab h2 { margin: 4px 0 0; }
+.reunioes #reunioes-lista { display: grid; gap: 10px; }
+.reuniao-item { display: flex; align-items: center; gap: 20px; width: 100%; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--blue-soft); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+.reuniao-hora { flex: 0 0 auto; font-size: 1.5rem; font-weight: 750; color: var(--blue); }
+.reuniao-hora small { display: block; font-size: .875rem; font-weight: 400; color: var(--ink-soft); }
+.reuniao-info { display: grid; gap: 4px; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.reuniao-status { border: 1px solid var(--line); border-radius: 20px; padding: 5px 10px; font-size: .875rem; }
+.reuniao-item.cancelada { background: var(--card); }
+.reuniao-item.cancelada .reuniao-hora { text-decoration: line-through; color: var(--ink-soft); }
+.reunioes-historico summary { padding: 12px 0; cursor: pointer; }
+.reunioes-historico .reuniao-item { margin-bottom: 10px; }
+.tt-reuniao { --t: var(--blue); --t-bg: var(--blue-soft); }
+.reunioes .fonte { margin: 0; font-size: .875rem; line-height: 1.5; }
+@media (max-width: 620px) {
+  .reunioes-cab { align-items: flex-start; }
+  .reunioes-cab .btn { padding: 8px 10px; }
+  .reuniao-item { gap: 12px; flex-wrap: wrap; padding: 14px; }
+  .reuniao-hora { font-size: 1.25rem; }
+  .reuniao-info { flex-basis: 50%; }
+}
 :root {
   --paper: #f7f6f2;
   --card: #fff;

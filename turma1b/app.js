@@ -1,6 +1,6 @@
 // Resumo da Turma 1.º B: sign in with the phone (SMS code), then the class agenda, notices and Daniela.
 // Works both on febreroai.com/turma1b (calls the API on Railway, set in <meta name="api">) and on the API's own host.
-import { DC, MES, destaque, diaSemana, dt, fmtH, itens, mais, minutos, nomeDia, segunda } from "./agenda.js?v=3";
+import { DC, MES, destaque, diaSemana, dt, fmtH, itens, mais, minutos, nomeDia, segunda } from "./agenda.js?v=4";
 import { primeiroNome, validarAniversario } from "./aniversarios.js?v=1";
 import { validarAtividades } from "./atividades.js?v=1";
 
@@ -19,20 +19,22 @@ const calma = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 let token = store.get(TK);
 let S = null, D = null, HOJE = null, PROXIMO = null;
 let demo = false, respDemo = null; // demonstration: example data, nothing goes to the server
+let reuniaoAberta = null;
 
 // ---------- API ----------
 async function api(metodo, rota, corpo) {
+  const tokenPedido = token;
   let r;
   try {
     r = await fetch(BASE + rota, {
       method: metodo,
-      headers: { ...(corpo ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: "Bearer " + token } : {}) },
+      headers: { ...(corpo ? { "Content-Type": "application/json" } : {}), ...(tokenPedido ? { Authorization: "Bearer " + tokenPedido } : {}) },
       body: corpo ? JSON.stringify(corpo) : undefined,
     });
   } catch { throw Object.assign(new Error("Sem ligação à internet. Tente outra vez."), { status: 0 }); }
   let j = {};
   try { j = await r.json(); } catch {}
-  if (r.status === 401 && token) { esquecer(); throw Object.assign(new Error(j.erro || "Sessão terminada."), { status: 401 }); }
+  if (r.status === 401 && tokenPedido && token === tokenPedido) { esquecer(); throw Object.assign(new Error(j.erro || "Sessão terminada."), { status: 401 }); }
   if (!r.ok) throw Object.assign(new Error(j.erro || "Algo correu mal. Tente outra vez."), { status: r.status });
   return j;
 }
@@ -45,6 +47,11 @@ let numAtual = "", relogio = null;
 
 function mostrarEntrar() {
   sairDoTour();
+  fechar();
+  $("#sheet-c").innerHTML = "";
+  $("#reunioes-lista").innerHTML = "";
+  S = null; D = null; items.clear(); limparDisc();
+  historico.length = 0; chat.innerHTML = "";
   demo = false;
   document.body.classList.remove("em-demo");
   $("#demo-faixa").hidden = true;
@@ -116,16 +123,17 @@ $("#mudar").addEventListener("click", () => { clearInterval(relogio); $("#f-cod"
 
 // ---------- load ----------
 async function carregar(primeiraVez = false) {
+  const tokenPedido = token;
   $("#carrega").hidden = false;
   $("#carrega").textContent = "A abrir…";
-  try { S = await api("GET", "/api/turma"); }
+  try { const nova = await api("GET", "/api/turma"); if (token !== tokenPedido || demo) return; S = nova; }
   catch (x) {
     if (x.status === 401 || !token) return mostrarEntrar();
     $("#carrega").innerHTML = `${esc(x.message)} <button class="linkbtn" type="button" id="tentar">Tentar de novo</button>`;
     $("#tentar").addEventListener("click", () => carregar());
     return;
   }
-  D = S.dados; D.minhasAtividades = S.atividades?.minhas || []; HOJE = S.hoje; PROXIMO = S.proximo || S.hoje;
+  D = S.dados; D.minhasAtividades = S.atividades?.minhas || []; D.minhasReunioes = S.reunioes?.minhas || []; HOJE = S.hoje; PROXIMO = S.proximo || S.hoje;
   semana0 = segunda(PROXIMO); semana = 0; diaSel = PROXIMO;
   $("#carrega").hidden = true;
   $(".nav").hidden = false;
@@ -142,7 +150,39 @@ const primeiro = (nome) => (/^utilizador/i.test(nome || "") ? "" : String(nome |
 
 // ---------- start ----------
 const forte = (t) => esc(t).replace(/\*(.+?)\*/g, "<b>$1</b>");
+const dataReuniao = (r) => `${nomeDia(r.data)}, ${r.data.slice(0, 4)}`;
+const horaReuniao = (r) => `${fmtH(r.ini)}${r.fim ? `–${fmtH(r.fim)}` : ""}`;
+const estadoReuniao = (r) => r.estado === "cancelada" ? "Cancelada" : "Confirmada";
+function desenharReunioes() {
+  const todas = S.reunioes?.minhas || [];
+  const proximas = todas.filter((r) => r.data >= HOJE);
+  const passadas = todas.filter((r) => r.data < HOJE).sort((a, b) => b.data.localeCompare(a.data));
+  const linha = (r) => `<button class="reuniao-item${r.estado === "cancelada" ? " cancelada" : ""}" type="button" data-reuniao="${esc(r.id)}"><span class="reuniao-hora">${esc(horaReuniao(r))}<small>hora de Lisboa</small></span><span class="reuniao-info"><b>${esc(r.crianca)}</b><span>${esc(dataReuniao(r))}</span>${r.local ? `<span>${esc(r.local)}</span>` : ""}</span><span class="reuniao-status">${estadoReuniao(r)}</span></button>`;
+  $("#reunioes-lista").innerHTML = (proximas.length ? proximas.map(linha).join("") : `<p class="soft">Ainda não há uma reunião futura associada ao seu número. Se já tem uma marcação, fale em privado com o Pedro para confirmar a associação.</p>`)
+    + (passadas.length ? `<details class="reunioes-historico"><summary>Reuniões anteriores (${passadas.length})</summary>${passadas.map(linha).join("")}</details>` : "");
+  $("#reunioes-lista").onclick = (e) => { const b = e.target.closest("[data-reuniao]"); if (b) abrirReuniao(b.dataset.reuniao); };
+  $("#reunioes-estado").textContent = demo ? "Exemplo fictício. Depois de entrar, vê apenas as reuniões associadas ao seu número." : "Os horários de atendimento da professora são gerais; não substituem a sua marcação.";
+}
+function abrirReuniao(id) {
+  const r = (S.reunioes?.minhas || []).find((x) => x.id === id);
+  if (!r) return;
+  const atualizado = new Intl.DateTimeFormat("pt-PT", { timeZone: "Europe/Lisbon", dateStyle: "short", timeStyle: "short" }).format(new Date(r.atualizado));
+  folha(`<span class="tipo">Reunião privada · ${estadoReuniao(r).toLowerCase()}</span><h3 id="sh-t">Reunião · ${esc(r.crianca)}</h3><p class="quando">${esc(dataReuniao(r))}<br><b>${esc(horaReuniao(r))}</b> · hora de Lisboa</p>
+    ${r.local ? `<p><b>Local:</b> ${esc(r.local)}</p>` : "<p>Local ainda não indicado. Confirme com a professora.</p>"}
+    ${r.estado === "cancelada" ? "<p>Esta marcação foi cancelada. Confirme a nova data com a professora.</p>" : "<p>Esta marcação só é visível aos encarregados associados e no respetivo calendário privado.</p>"}
+    <p class="fonte">Fonte: ${esc(r.fonte)}<br>Atualizado em ${esc(atualizado)}</p><p class="small soft">Algum detalhe incorreto? Fale em privado com o Pedro.</p>
+    ${r.estado === "confirmada" ? '<div class="btns"><button class="btn primary" type="button" id="reuniao-cal">Pôr no meu calendário</button></div>' : ""}`, "tt-reuniao");
+  reuniaoAberta = r.id;
+  if ($("#reuniao-cal")) $("#reuniao-cal").onclick = abrirCalendario;
+}
+$("#reunioes-atualizar").onclick = async () => {
+  if (demo) return toast("Esta reunião é um exemplo fictício.");
+  const b = $("#reunioes-atualizar"); b.disabled = true;
+  try { const ok = await atualizar(); $("#reunioes-estado").textContent = ok ? "Reuniões verificadas agora." : "Não foi possível atualizar. Tente outra vez."; }
+  finally { b.disabled = false; }
+};
 function desenharInicio() {
+  desenharReunioes();
   const p = primeiro(S.eu.nome);
   $("#ola").textContent = p ? `olá, ${p}!` : "olá!";
   const R = S.resumo;
@@ -284,10 +324,7 @@ async function procurarDisc(q) {
     if (b) { limparProcura(); irParaDiaDisc(b.dataset.dia); $("#c-discussoes").scrollIntoView({ behavior: "smooth", block: "start" }); }
   };
 })();
-setInterval(async () => {
-  if (demo || !token || !S || document.visibilityState !== "visible" || $("#p-inicio").hidden) return;
-  try { const r = await api("GET", "/api/discussoes"); S.discussoes = r.discussoes; desenharDiscussoes(S.discussoes); } catch {}
-}, 60000);
+// Discussion summaries and private meetings are refreshed together below.
 
 function irPara(iso) {
   semana = Math.round((dt(segunda(iso)) - dt(semana0)) / (7 * 864e5));
@@ -513,15 +550,17 @@ $("#cal-next").addEventListener("click", () => { semana++; diaSel = diasDa(seman
 $("#cal-dias").addEventListener("click", (e) => { const b = e.target.closest("[data-dia]"); if (b) { diaSel = b.dataset.dia; desenhar(); } });
 
 // ---------- detail sheet ----------
-const TIPO = { teste: "Teste", aula: "Aula", almoco: "Almoço", evento: "Evento", feriado: "Feriado", atend: "Atendimento", tpc: "TPC", atividade: "Atividade · só a sua família vê", aniversario: "Aniversário" };
+const TIPO = { teste: "Teste", aula: "Aula", almoco: "Almoço", evento: "Evento", feriado: "Feriado", atend: "Horário para pedir atendimento", tpc: "TPC", atividade: "Atividade · só a sua família vê", aniversario: "Aniversário", reuniao: "Reunião · privada" };
 let ultimoFoco = null;
 function folha(html, classe = "") {
+  reuniaoAberta = null;
   ultimoFoco = document.activeElement;
   $("#sheet").className = `sheet ${classe}`;
   $("#sheet-c").innerHTML = html;
   $("#sheet-bg").hidden = false; $("#sheet").hidden = false; $("#sheet-x").focus();
 }
 function abrir(e) {
+  if (e.t === "reuniao") return abrirReuniao(e.reuniao);
   const quando = e.semData ? "Aviso" : `${nomeDia(e.d)}${e.ini ? ` · ${e.ini}${e.fim && e.fim !== e.ini ? "–" + e.fim : ""}` : " · todo o dia"}`;
   const corpo = e.menu ? `<ul><li><b>Sopa:</b> ${esc(e.menu.sopa)}</li><li><b>Prato:</b> ${esc(e.menu.prato)}</li><li><b>Dieta:</b> ${esc(e.menu.dieta)}</li><li><b>Sobremesa:</b> ${esc(e.menu.sobremesa)}</li><li><b>Lanche:</b> ${esc(e.menu.lanche)}</li></ul>` : e.det ? `<p>${esc(e.det)}</p>` : "";
   folha(`<span class="tipo">${TIPO[e.t] || ""}</span><h3 id="sh-t">${esc(e.t === "almoco" ? "Almoço" : e.titulo)}</h3><p class="quando">${esc(quando)}</p>${e.nota ? `<span class="chip ${e.nota === "confirmado" ? "ok" : "warn"}" style="align-self:flex-start">${esc(e.nota === "confirmado" ? "confirmado por 2 famílias" : "por confirmar: só uma família o enviou")}</span>` : ""}${corpo}${e.fonte ? `<p class="fonte">fonte: ${esc(e.fonte)}</p>` : ""}
@@ -538,7 +577,7 @@ function abrirCalendario() {
   const c = S?.calendario;
   if (!c) return;
   folha(`<span class="tipo" style="--t:var(--blue)">Calendário</span><h3 id="sh-t">A agenda no seu telemóvel</h3>
-    <p>Testes, feriados, períodos e avisos com data entram no calendário do telemóvel e atualizam-se sozinhos.</p>
+    <p>Testes, feriados, períodos, avisos e as reuniões da sua família entram no calendário do telemóvel. As alterações chegam quando a aplicação de calendário atualizar o link, o que pode demorar algumas horas.</p>
     <div class="cal-opts">
       <a class="btn primary" href="${esc(c.webcal)}">iPhone, iPad ou Mac</a>
       <a class="btn" href="${esc(c.google)}" target="_blank" rel="noopener">Google Calendar</a>
@@ -562,9 +601,26 @@ async function reduzir(ficheiro, max = 1600) {
     return c.toDataURL("image/jpeg", 0.85);
   } finally { URL.revokeObjectURL(url); }
 }
+let aAtualizar = false;
 async function atualizar() {
-  try { S = await api("GET", "/api/turma"); D = S.dados; D.minhasAtividades = S.atividades?.minhas || []; HOJE = S.hoje; PROXIMO = S.proximo || S.hoje; desenharInicio(); if (!$("#p-hoje").hidden) desenhar(); } catch {}
+  if (demo || !token || aAtualizar) return false;
+  const sessaoAtual = token;
+  aAtualizar = true;
+  try {
+    const nova = await api("GET", "/api/turma");
+    if (token !== sessaoAtual || demo) return false;
+    const aberta = reuniaoAberta, anterior = (S?.reunioes?.minhas || []).find((r) => r.id === aberta);
+    S = nova; D = S.dados; D.minhasAtividades = S.atividades?.minhas || []; D.minhasReunioes = S.reunioes?.minhas || [];
+    HOJE = S.hoje; PROXIMO = S.proximo || S.hoje;
+    desenharInicio(); if (!$("#p-hoje").hidden) desenhar();
+    if (!$("#p-aniv").hidden) { items.clear(); desenharAniversarios(); }
+    if (aberta) { const agora = D.minhasReunioes.find((r) => r.id === aberta); if (!agora) fechar(); else if (JSON.stringify(anterior) !== JSON.stringify(agora)) abrirReuniao(aberta); }
+    return true;
+  } catch (e) { if (e.status === 401 && !token) mostrarEntrar(); return false; }
+  finally { aAtualizar = false; }
 }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S && token && !demo) atualizar(); });
+setInterval(() => { if (document.visibilityState === "visible" && S && token && !demo) atualizar(); }, 60000);
 function abrirTpc() {
   if (!S) return;
   const dias = S.tpcDias || [];
@@ -616,7 +672,7 @@ function abrirTpc() {
     }
   });
 }
-function fechar() { $("#sheet").hidden = true; $("#sheet-bg").hidden = true; if (ultimoFoco && ultimoFoco.isConnected) ultimoFoco.focus(); }
+function fechar() { reuniaoAberta = null; $("#sheet").hidden = true; $("#sheet-bg").hidden = true; if (ultimoFoco && ultimoFoco.isConnected) ultimoFoco.focus(); }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-it]"); if (b && items.has(b.dataset.it)) abrir(items.get(b.dataset.it)); });
 $("#sheet-x").addEventListener("click", fechar);
 $("#sheet-bg").addEventListener("click", fechar);
@@ -732,11 +788,11 @@ const hojeLisboa = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Li
 const visivel = (sel) => { const el = $(sel); return el && el.offsetParent !== null ? el : null; };
 const almocoVisivel = () => visivel("#cal-dia .aula.tt-almoco") || visivel("#cal-semana .blk.tt-almoco");
 async function entrarDemo() {
-  const m = await import("./demo.js?v=4");
+  const m = await import("./demo.js?v=5");
   respDemo = m.respostaDemo;
   demo = true;
   limparDisc(); anMes = null;
-  S = m.sessaoDemo(hojeLisboa()); D = S.dados; D.minhasAtividades = S.atividades?.minhas || []; HOJE = S.hoje; PROXIMO = S.proximo;
+  S = m.sessaoDemo(hojeLisboa()); D = S.dados; D.minhasAtividades = S.atividades?.minhas || []; D.minhasReunioes = S.reunioes?.minhas || []; HOJE = S.hoje; PROXIMO = S.proximo;
   semana0 = segunda(PROXIMO); semana = 0; diaSel = PROXIMO;
   historico.length = 0; chat.innerHTML = "";
   document.body.classList.add("em-demo");
