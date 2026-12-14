@@ -1452,32 +1452,33 @@ async function tour() {
   tourAtivo = true;
   $("#legenda-tour").classList.remove("hidden");
   const N = 9;
+  const pausaGuiada = (ms) => esperar(ms * 1.3);
   const passo = async (n, txt, fn, pausa) => {
     if (!tourAtivo) throw new Error("parar");
     $("#tour-n").textContent = `${n} de ${N}`;
     $("#tour-texto").textContent = txt;
     await fn();
     if (!tourAtivo) throw new Error("parar");
-    await esperar(pausa);
+    await pausaGuiada(pausa);
   };
   try {
     await passo(1, "Cada mañana, la IA resume lo que necesita su atención.", async () => mostrar("painel"), 7000);
     await passo(2, "Llega una solicitud por WhatsApp: la IA entiende lo que quiere el cliente y la compara con obras ya presupuestadas.", async () => {
-      mostrar("pedidos"); await esperar(500); await abrirPedido("p1", true);
+      mostrar("pedidos"); await pausaGuiada(500); await abrirPedido("p1", true);
     }, 2600);
     await passo(3, "Se abre el presupuesto: la IA lee el plano y mide paredes, hormigón, acero y encofrado.", async () => {
       clienteAtual = D.pedidos[0].cliente;
       mostrar("planta");
       selecionarProjeto("t3mafra", true);
-      await esperar(400);
+      await pausaGuiada(400);
       await lerPlanta();
       rolarPara($("#opcoes").closest(".cartao"));
     }, 1600);
     await passo(4, "Al cambiar la estructura o los acabados, el presupuesto se recalcula al momento.", async () => {
       $('#opcoes [data-op="estrutura"] [data-v="metalica"]').click();
-      await esperar(2200);
+      await pausaGuiada(2200);
       $('#opcoes [data-op="acabamento"] [data-v="premium"]').click();
-      await esperar(2000);
+      await pausaGuiada(2000);
       $('#opcoes [data-op="estrutura"] [data-v="betao"]').click();
       $('#opcoes [data-op="acabamento"] [data-v="standard"]').click();
     }, 1800);
@@ -1485,32 +1486,32 @@ async function tour() {
     await passo(6, "En la obra, la IA lee el informe de la dirección facultativa y crea las tareas con plazo.", async () => {
       fecharProposta();
       mostrar("obras");
-      await esperar(1500);
+      await pausaGuiada(1500);
       rolarPara($("#fiscal"));
-      await esperar(700);
+      await pausaGuiada(700);
       await lerFiscal();
     }, 3000);
     await passo(7, "A final de mes, la IA prepara las certificaciones de obra a partir de los partes de obra.", async () => {
       mostrar("autos");
-      await esperar(500);
+      await pausaGuiada(500);
       abrirContrato((D.contratos.find((c) => !autosFeitos[c.id]) || D.contratos[0]).id);
-      await esperar(400);
+      await pausaGuiada(400);
       rolarPara($("#excel").closest(".cartao"));
       await gerarAuto();
     }, 3500);
     await passo(8, "Las facturas de los proveedores se comprueban con el pedido y los albaranes.", async () => {
       mostrar("faturas");
-      await esperar(500);
+      await pausaGuiada(500);
       abrirFatura("f1");
-      await esperar(500);
+      await pausaGuiada(500);
       if (!faturasLidas.f1) await lerFatura(D.faturas[0]);
     }, 4000);
     await passo(9, "Y cualquier persona del equipo pregunta a la empresa lo que necesita saber.", async () => {
       mostrar("assistente");
       mudarModo("equipa", true);
-      await esperar(600);
+      await pausaGuiada(600);
       await perguntar("¿Qué obras van con retraso?");
-      await esperar(2400);
+      await pausaGuiada(2400);
       await perguntar("¿Cuánto queda por facturar este mes?");
     }, 4500);
   } catch (e) { /* parado */ }
