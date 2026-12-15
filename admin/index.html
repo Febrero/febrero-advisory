@@ -301,6 +301,7 @@ button.mc:disabled,.estado-btn:disabled{opacity:.55;cursor:progress}
 <body>
 <header><div class="wrap top">
   <a class="marca" href="/"><img src="../assets/logo-mark.svg" alt=""><b>Finanças</b><span>Bityond, Lda</span></a>
+  <a class="btn peq" style="text-decoration:none" id="comercial" href="/admin/comercial/">Comercial</a>
   <span class="sinc oculto" id="sinc"></span>
   <button class="btn peq oculto" id="atualizar" type="button">Atualizar</button>
   <button class="btn peq oculto" id="sair" type="button">Sair</button>
@@ -506,6 +507,7 @@ function msg(t, erro = false) { const m = $("#msg"); m.textContent = t; m.classN
 function mostrarLogin(texto = "") {
   $("#painel").style.display = "none"; $("#login").style.display = "";
   for (const id of ["#sinc", "#atualizar", "#sair"]) $(id).classList.add("oculto");
+  $("#comercial").href = "/admin/comercial/";
   msg(texto, !!texto);
 }
 $("#pedir").addEventListener("click", async () => {
@@ -533,6 +535,7 @@ async function carregar() {
     $("#login").style.display = "none"; p.style.display = "block";
     for (const id of ["#sinc", "#atualizar", "#sair"]) $(id).classList.remove("oculto");
     desenhar();
+    $("#comercial").href = "/admin/comercial/#pedro";
   } catch (e) { if (e.message !== "sessão") { if (dados) aviso("Não consegui atualizar: " + e.message); else mostrarLogin(e.message); } }
   finally { p.classList.remove("a-ler"); }
 }

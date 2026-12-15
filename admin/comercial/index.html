@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0a10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Comercial · Febrero AI</title>
+<link rel="icon" href="../../favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="comercial.css">
+<script src="comercial.js" type="module"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="marca" href="/"><img src="../../assets/logo-mark.svg" width="28" height="28" alt=""><b>Comercial</b><span>Febrero AI</span></a>
+  <a id="financas" class="btn peq" href="/admin/" hidden>Finanças</a>
+  <button id="agenda" class="btn peq" hidden>Agenda</button>
+  <button id="atualizar" class="btn peq" hidden>Atualizar</button>
+  <button id="sair" class="btn peq" hidden>Sair</button>
+</div></header>
+<main class="wrap">
+  <p id="a-ler" class="sub" role="status">A abrir a área comercial…</p>
+  <noscript>Ativa o JavaScript para entrares na área comercial.</noscript>
+  <section id="login" class="cartao" hidden>
+    <h1>Área comercial</h1>
+    <p>Entra para ver as tuas chamadas e acompanhar os negócios que passaste ao Pedro.</p>
+    <form id="identificar">
+      <label>Email profissional<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+      <label>Telemóvel<input type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="25" required></label>
+      <button class="btn cheio" type="submit">Receber código no Telegram</button>
+    </form>
+    <form id="validar" hidden>
+      <label>Código do Telegram<input id="codigo" name="codigo" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" required></label>
+      <div class="botoes"><button type="submit" class="btn cheio">Entrar</button><button type="button" class="btn" id="voltar">Voltar</button></div>
+    </form>
+    <p id="aviso" class="msg" role="status"></p>
+    <p class="ajuda">Primeiro acesso? <a href="https://t.me/ColdCallSlaveBot" target="_blank" rel="noopener noreferrer">Abre o bot no Telegram</a>, toca em Iniciar e partilha o teu contacto.</p>
+  </section>
+  <section id="painel" hidden>
+    <div class="cab">
+      <div><h1>Desempenho comercial</h1><p id="pessoa" class="sub"></p><p id="orcamento" class="sub"></p></div>
+      <span class="sub" id="sinc"></span>
+    </div>
+    <p id="estado" class="msg" role="status"></p>
+    <div class="tiles" id="indicadores"></div>
+    <section class="cartao metas" aria-labelledby="tit-metas">
+      <div><h2 id="tit-metas">Objetivos do piloto</h2><p class="sub">Total atual face à meta dos 9 dias</p></div>
+      <label><span>Reuniões marcadas <b id="tot-marcadas"></b></span><progress id="objetivo-marcadas" value="0" max="4"></progress></label>
+      <label><span>Reuniões realizadas <b id="tot-realizadas"></b></span><progress id="objetivo-realizadas" value="0" max="3"></progress></label>
+    </section>
+    <section aria-labelledby="tit-chamadas">
+      <div class="cab filtros">
+        <h2 id="tit-chamadas">Chamadas e seguimento</h2>
+        <div class="botoes">
+          <input type="search" id="pesquisa" placeholder="Empresa ou contacto" aria-label="Pesquisar empresa ou contacto">
+          <select id="filtro" aria-label="Filtrar chamadas">
+            <option value="todas">Todas</option>
+            <option value="proximas">Próximas chamadas</option>
+            <option value="tratar">Por tratar</option>
+            <option value="faltas">Faltas</option>
+            <option value="passadas">Passadas ao Pedro</option>
+            <option value="ganhas">Negócios fechados</option>
+          </select>
+        </div>
+      </div>
+      <div id="registos" aria-live="polite"></div>
+      <div id="paginas" class="cab" hidden>
+        <p id="contagem" class="sub"></p>
+        <div class="botoes"><button id="anterior" class="btn peq">Anterior</button><button id="seguinte" class="btn peq">Seguinte</button></div>
+      </div>
+    </section>
+    <p class="sub rodape">Na fase 1, um fecho conta quando a chamada foi realizada, a oportunidade passou ao Pedro e ele confirmou o negócio. A comissão é de 10% nos primeiros três fechos, 15% do quarto ao nono e 20% a partir do décimo.</p>
+  </section>
+</main>
+
+<dialog id="calendario" aria-labelledby="tit-agenda">
+  <div class="cab"><h2 id="tit-agenda">Agenda de chamadas</h2><button class="btn peq fechar">Fechar</button></div>
+  <p>Copia o endereço privado e adiciona-o ao Google Calendar no computador. Em «Outros calendários», clica em «+» e escolhe «A partir do URL».</p>
+  <div class="botoes">
+    <button class="btn cheio" id="copiar">Copiar endereço</button>
+    <a class="btn" href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl" target="_blank" rel="noopener noreferrer">Abrir Google Calendar ↗</a>
+  </div>
+  <input id="endereco" aria-label="Endereço da agenda privada" readonly hidden>
+  <p id="aviso-agenda" class="msg" role="status"></p>
+  <p class="sub ajuda">Quem tiver este endereço pode ver as chamadas. Guarda-o em privado. As alterações podem demorar a aparecer no Google. Para veres a hora mais recente, atualiza o painel.</p>
+</dialog>
+
+<dialog id="detalhe" aria-labelledby="empresa">
+  <div class="cab"><h2 id="empresa"></h2><button class="btn peq fechar">Fechar</button></div>
+  <p id="quando" class="sub"></p>
+  <div class="botoes" id="contactos"></div>
+  <div class="botoes opcoes" aria-label="Ação">
+    <button class="btn peq" id="ver-registo">Registar</button>
+    <button class="btn peq" id="ver-hora">Reagendar</button>
+    <button class="btn peq" id="ver-resultado">Resultado</button>
+  </div>
+  <form id="registar">
+    <label>Chamada de 15 min<select id="situacao"></select></label>
+    <label>Nota para o Pedro<textarea id="nota" rows="3" placeholder="Problema, impacto, quem decide e próximo passo."></textarea></label>
+    <label class="check" id="opcao-passagem"><input type="checkbox" id="passada"> Passar ao Pedro</label>
+    <fieldset id="reuniao" hidden>
+      <legend>Reunião de 30 min</legend>
+      <a id="marcar" class="btn peq" target="_blank" rel="noopener noreferrer">Marcar 30 min ↗</a>
+      <p id="ajuda-data" class="sub">Guarda aqui a data e o formato depois de confirmares a marcação. O registo não envia convites.</p>
+      <div class="dupla">
+        <label>Data e hora de Lisboa<input type="datetime-local" id="data30"></label>
+        <label>Formato<select id="formato"><option value="">Por definir</option><option value="online">Online</option><option value="presencial">Presencial</option></select></label>
+      </div>
+    </fieldset>
+    <p id="bloqueio" class="sub"></p>
+    <button type="submit" class="btn cheio">Guardar</button>
+  </form>
+  <form id="nova-hora" hidden>
+    <label>Nova data e hora de Lisboa<input type="datetime-local" id="inicio" required></label>
+    <p class="sub">Altera apenas o lembrete da chamada de 15 minutos. Confirma a hora com o contacto, que não recebe nenhum convite.</p>
+    <button type="submit" class="btn cheio">Reagendar chamada</button>
+  </form>
+  <form id="desfecho" hidden>
+    <p id="resumo-reuniao" class="sub"></p>
+    <label>Resultado dos 30 min<select id="resultado"></select></label>
+    <p class="sub">Assinala «Negócio fechado» apenas quando confirmares o fecho. A comissão será atribuída a esta oportunidade.</p>
+    <button type="submit" class="btn cheio">Guardar resultado</button>
+  </form>
+  <p id="aviso-detalhe" class="msg" role="alert"></p>
+  <button id="reler" class="btn peq" hidden>Recarregar registo</button>
+</dialog>
+</body>
+</html>
