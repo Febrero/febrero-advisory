@@ -1,24 +1,255 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pedro Febrero — AI advisory and implementation</title>
-<meta name="description" content="Economist and technologist. I find where AI pays off in a company and put it to work, on top of the systems you already run.">
-<meta property="og:title" content="Pedro Febrero — AI advisory and implementation">
-<meta property="og:description" content="Where AI pays off in your company, and how to put it to work. Assessment, implementation and training.">
-<meta property="og:type" content="profile">
-<meta property="og:locale" content="en_GB">
-<link rel="canonical" href="https://febreroai.com/en/">
-<link rel="alternate" hreflang="en" href="https://febreroai.com/en/">
-<link rel="alternate" hreflang="pt" href="https://febreroai.com/">
-<link rel="alternate" hreflang="x-default" href="https://febreroai.com/">
-<link rel="icon" href="../favicon.ico" sizes="any">
-<meta http-equiv="refresh" content="0; url=/#top-en">
-<script>try { localStorage.setItem('lang', 'en'); } catch (_) {} location.replace('/#top-en');</script>
-<style>body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0;padding:48px 16px;color:#1d1d1b;background:#fbfaf7}a{color:inherit}</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Pedro Febrero — AI advisory and implementation</title>
+  <meta name="description" content="I automate quotes, invoices and customer replies in the tools your team already uses. Explore AI implementation, integration and training projects.">
+  <link rel="canonical" href="https://febreroai.com/en/">
+  <link rel="alternate" hreflang="pt" href="https://febreroai.com/">
+  <link rel="alternate" hreflang="en" href="https://febreroai.com/en/">
+  <link rel="alternate" hreflang="x-default" href="https://febreroai.com/">
+  <meta property="og:url" content="https://febreroai.com/en/">
+  <meta property="og:site_name" content="Febrero AI">
+  <meta property="og:title" content="Pedro Febrero — AI advisory and implementation">
+  <meta property="og:description" content="I automate quotes, invoices and customer replies in the tools your team already uses. Explore AI implementation, integration and training projects.">
+  <meta property="og:type" content="profile">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="pt_PT">
+  <meta property="og:image" content="https://febreroai.com/icon-512.png">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="/favicon.ico?v=2" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=2">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2">
+  <link rel="manifest" href="/site.webmanifest">
+  <script type="application/ld+json" id="febreroai-jsonld">{"@context": "https://schema.org", "@graph": [{"@type": "ProfessionalService", "@id": "https://febreroai.com/#org", "name": "Febrero AI", "alternateName": ["febreroai", "Pedro Febrero"], "url": "https://febreroai.com/", "logo": "https://febreroai.com/icon-512.png", "image": "https://febreroai.com/icon-512.png", "email": "pedro@gigacorp.pt", "description": "AI consultancy and implementation: finds where AI pays off in a company and builds it on top of the systems it already runs (ERP, CRM, email, Excel), with the documentation grant funders require.", "address": {"@type": "PostalAddress", "addressLocality": "Lisboa", "addressCountry": "PT"}, "areaServed": ["Portugal", "United Kingdom", "United States", "Worldwide"], "sameAs": ["https://www.linkedin.com/in/pedro-febrero-8485093a6/"], "founder": {"@type": "Person", "@id": "https://febreroai.com/#pedro", "name": "Pedro Febrero", "jobTitle": "AI Implementation Consultant", "description": "Economist and technologist; lecturer at NOVA University and the University of Leeds (blockchain, crypto economics, DeFi); former VP of Web3 Engineering at RealFevr.", "sameAs": ["https://www.linkedin.com/in/pedro-febrero-8485093a6/"]}, "knowsAbout": ["AI implementation", "process automation", "AI agents", "ERP integration", "Cegid Primavera", "AI video presenters", "voice cloning", "PRR", "Portugal 2030", "blockchain", "Web3", "tokenomics"], "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "AI opportunity assessment", "description": "Two weeks: every process reviewed for automation value, ranked by payback, ending in a costed shortlist."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "AI layer on existing systems", "description": "AI that reads and writes where the team already works (ERP, CRM, email, Excel): nothing to migrate, processes from days to hours."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Fractional head of AI", "description": "A few days a month of senior AI judgement on the leadership team."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Board and executive workshop", "description": "Half a day on what AI does, what it costs and what competitors do."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Grant-funded implementation (PRR / Portugal 2030)", "description": "Delivery and technical documentation for grant-backed AI projects, to the funder's audit standard."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "AI video presenters and advertising", "description": "Synthetic presenters with cloned voices: from a script to a ready-to-publish ad in minutes."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Tokenomics and Web3 go-to-market", "description": "Token economic design, distribution, incentives and launch sequencing."}}]}}, {"@type": "WebSite", "@id": "https://febreroai.com/#site", "url": "https://febreroai.com/", "name": "Febrero AI", "inLanguage": ["pt", "en"], "publisher": {"@id": "https://febreroai.com/#org"}}]}</script>
+  <link rel="preload" href="/assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/instrument-serif-italic-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/home/style.css?v=4959b011a5">
+  <link rel="stylesheet" href="/assets/home/daniela.css?v=a8f22f5b27">
+  <script defer src="/assets/home/preview.js?v=6200d235d8"></script>
+  <script defer src="/assets/home/answers.js?v=138f4bfac3"></script>
+  <script defer src="/assets/home/avatar.js?v=5b4a56feb9"></script>
+  <script defer src="/assets/home/daniela.js?v=2c1cda4190"></script>
 </head>
-<body>
-<p>Opening the English version of Pedro Febrero's site… If nothing happens, <a href="/#top-en">continue here</a>.</p>
+<body id="top">
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v18m-8-8 8 8 8-8"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z" fill="currentColor" stroke-linejoin="round"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="mic" viewBox="0 0 24 24"><rect x="8.5" y="2" width="7" height="13" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4"/></symbol>
+    <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="13.5" height="14" rx="3"/><path d="m15.5 10 6-4v12l-6-4z"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="silent" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zm13 .5 5 5m-5 0 5-5"/></symbol>
+  </svg>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="wrap bar">
+      <a class="brand" href="#top" aria-label="Febrero AI"><img src="/assets/logo-mark.svg" width="38" height="38" alt="">febrero<span>ai</span></a>
+      <nav id="navigation" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#services">Services</a>
+        <a href="#about">About</a>
+      </nav>
+      <div class="tools">
+        <div class="language" role="group" aria-label="Language">
+          <a href="/en/" lang="en" hreflang="en" aria-label="English" aria-current="page">EN</a>
+          <span aria-hidden="true">/</span>
+          <a href="/" lang="pt" hreflang="pt" aria-label="Português">PT</a>
+        </div>
+        <a href="#contact" class="pill dark contact-link"><span>Let’s talk</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+        <button type="button" class="menu" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero" aria-labelledby="headline">
+      <div class="intro">
+        <p class="label"><i aria-hidden="true"></i><span>AI consulting &amp; implementation</span></p>
+        <h1 id="headline"><span>AI that pays</span><br><em>for itself</em><span class="stop">.</span></h1>
+        <p class="lead">I’m Pedro Febrero. I automate quotes, invoices and customer replies in the tools your team already uses.</p>
+        <div class="actions">
+          <a class="pill orange" href="#work"><span>View work</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+          <a class="demo" href="/demo/business/" target="_blank" rel="noopener">
+            <span class="play"><svg aria-hidden="true"><use href="#play"/></svg></span>
+            <span>Try live demo</span>
+          </a>
+        </div>
+      </div>
+      <div class="sculpture" aria-hidden="true">
+        <img src="/assets/home/form.webp?v=f1adaefe60" width="1448" height="1086" alt="" fetchpriority="high">
+      </div>
+    </section>
+
+    <div class="experience">
+      <div class="wrap names">
+        <span class="label">Experience with</span>
+        <span class="fevr">RealFevr</span>
+        <span class="nova">NOVA<small>University Lisbon</small></span>
+        <span class="leeds">University of<br><strong>Leeds</strong></span>
+        <span class="mantovani">Mantovani<small>Horses</small></span>
+        <span class="vitro">vitroglass</span>
+      </div>
+    </div>
+
+    <section id="work" class="wrap block">
+      <div class="section-top">
+        <h2>Selected work</h2>
+        <button type="button" class="all" data-open="directory" aria-haspopup="dialog">
+          <svg aria-hidden="true"><use href="#grid"/></svg><span>All projects</span>
+        </button>
+      </div>
+      <div class="projects">
+        <button class="project" type="button" data-open="estimates" aria-haspopup="dialog">
+          <span class="cover"><img loading="lazy" src="/assets/home/construction.webp?v=78e01376c4" alt="" width="1448" height="1086"></span>
+          <span class="project-title"><span>Construction estimates</span><svg aria-hidden="true"><use href="#out"/></svg></span>
+          <span class="summary">From 30–60 days to a few hours.</span>
+        </button>
+        <button class="project" type="button" data-open="bond" aria-haspopup="dialog">
+          <span class="cover voice" aria-hidden="true">
+            <img src="/assets/home/daniela.webp?v=076c50cf52" loading="lazy" width="1254" height="1254" alt="">
+            <svg viewBox="0 0 500 116" class="wave" aria-hidden="true"></svg>
+            <span class="listen"><svg aria-hidden="true"><use href="#play"/></svg></span>
+          </span>
+          <span class="project-title"><span>Bond Maison</span><svg aria-hidden="true"><use href="#out"/></svg></span>
+          <span class="summary">Daniela, a 24/7 real estate concierge.</span>
+        </button>
+        <button class="project" type="button" data-open="chaze" aria-haspopup="dialog">
+          <span class="cover shoes"><img loading="lazy" src="/media/chaze-fotos.jpg" alt="" width="2424" height="1056"></span>
+          <span class="project-title"><span>CHAZE</span><svg aria-hidden="true"><use href="#out"/></svg></span>
+          <span class="summary">Three product shots and a film in under an hour.</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="wrap block split" id="services">
+      <h2>Services</h2>
+      <div class="services">
+        <details name="service">
+          <summary><span>AI opportunity assessment</span></summary>
+          <p>In two weeks, I identify the two or three processes where automation would pay off fastest. You get a cost and timeline for each.</p>
+        </details>
+        <details name="service">
+          <summary><span>Automation &amp; integration</span></summary>
+          <p>I connect AI to your email, CRM or accounting software and train your team. I also prepare the technical documentation for PRR and Portugal 2030 projects.</p>
+        </details>
+        <details name="service">
+          <summary><span>AI video &amp; advertising</span></summary>
+          <p>I turn product photos into short ads, with a virtual presenter, voiceover and captions.</p>
+        </details>
+        <details name="service">
+          <summary><span>AI leadership &amp; training</span></summary>
+          <p>I run half-day workshops for executives or work with your leadership team a few days a month to choose, test and evaluate AI projects.</p>
+        </details>
+      </div>
+    </section>
+
+    <section class="wrap block split" id="about">
+      <h2>About me</h2>
+      <div class="bio">
+        <p>I’m Pedro Febrero, an economist and technologist based in Lisbon. I was VP of Web3 Engineering at RealFevr and taught at NOVA and the University of Leeds.</p>
+        <a class="inline" href="https://www.linkedin.com/in/pedro-febrero-8485093a6/" target="_blank" rel="noopener">LinkedIn <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="wrap">
+        <h2><span>Let’s</span> <em>talk</em><span class="stop">.</span></h2>
+        <p>Give me 20 minutes and we’ll see if a task is worth automating.</p>
+        <div class="actions">
+          <a class="pill orange" href="mailto:pedro@gigacorp.pt?subject=20-minute%20conversation%20about%20AI">pedro@gigacorp.pt <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="pill outline" href="https://wa.me/351936882364" target="_blank" rel="noopener">WhatsApp <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Febrero AI"><img src="/assets/logo-mark.svg" width="32" height="32" alt="">febrero<span>ai</span></a>
+      <a href="/privacy.html">Privacy</a>
+      <a class="inline" href="#top"><span>Back to top</span><svg aria-hidden="true"><use href="#down"/></svg></a>
+    </div>
+  </footer>
+
+  <button type="button" class="ask-daniela" aria-haspopup="dialog" aria-controls="daniela">
+    <span class="da-photo"></span>
+    <span class="da-label">Ask Daniela</span>
+    <span class="da-bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+  </button>
+  <dialog id="daniela" aria-labelledby="da-name">
+    <div class="da-stage">
+      <video muted autoplay playsinline disablepictureinpicture aria-hidden="true"></video>
+      <audio autoplay></audio>
+      <button class="da-sound" type="button" aria-pressed="false" aria-label="Read replies aloud"><svg aria-hidden="true"><use href="#silent"/></svg></button>
+      <button class="da-close" type="button" autofocus aria-label="Close conversation"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+      <h2 id="da-name">Daniela <small>AI voice</small></h2>
+      <button type="button" class="da-connect" hidden aria-pressed="false"><svg aria-hidden="true"><use href="#camera"/></svg><span></span></button>
+    </div>
+    <div class="da-scroll">
+      <div class="da-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+      <div class="da-prompts">
+        <button type="button">What services do you offer?</button>
+        <button type="button">What can I automate?</button>
+        <button type="button">How much does it cost?</button>
+        <button type="button">Show me an example</button>
+      </div>
+    </div>
+    <div class="da-status" role="status"></div>
+    <form class="da-composer" autocomplete="off">
+      <button type="button" class="da-mic" aria-pressed="false" aria-label="Speak" hidden><svg aria-hidden="true"><use href="#mic"/></svg></button>
+      <input maxlength="600" type="text" enterkeyhint="send" required aria-label="Ask Daniela">
+      <button type="submit" class="da-send" aria-label="Send"><svg aria-hidden="true"><use href="#down"/></svg></button>
+    </form>
+    <div class="da-links">
+      <a href="/demo/business/" target="_blank" rel="noopener"><span>Try live demo</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="#contact"><span>Talk to Pedro</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+    </div>
+  </dialog>
+
+  <dialog id="directory" aria-labelledby="areas">
+    <h2 id="areas">All projects</h2>
+    <div class="areas">
+      <a href="/en/work/processes/">Business processes</a>
+      <a href="/en/work/advertising/">Advertising</a>
+      <a href="/en/work/flik/">FLIK videos</a>
+      <a href="/en/work/stays-real-estate/">Stays &amp; real estate</a>
+      <a href="/en/work/clients-sales/">Clients &amp; sales</a>
+      <a href="/en/work/commerce-retail/">Commerce &amp; retail</a>
+      <a href="/en/work/markets-web3/">Markets &amp; Web3</a>
+      <a href="/en/work/web-experiences/">Tourism &amp; web experiences</a>
+    </div>
+  </dialog>
+  <dialog id="estimates" aria-labelledby="estimates-title">
+    <h2 id="estimates-title">Construction estimates</h2>
+    <p>A Portuguese builder needed 30 to 60 days to turn drawings into material lists and cost estimates. With AI integrated into Cegid Primavera, the same work takes a few hours.</p>
+    <p>Explore the workflow with a fictional company.</p>
+    <a class="pill dark" href="/demo/business/#planta" target="_blank" rel="noopener"><span>Try live demo</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  </dialog>
+  <dialog id="bond" aria-labelledby="bond-title">
+    <h2 id="bond-title">Bond Maison</h2>
+    <p>The concierge shows buyers around the developments on Telegram, answers questions and shares construction progress around the clock.</p>
+    <video src="/media/bond-pitch.mp4" poster="/media/bond-pitch.jpg" aria-label="Bond Maison" preload="none" playsinline controls></video>
+    <a class="inline" href="https://concierge-production-358f.up.railway.app/" target="_blank" rel="noopener"><span>Visit website</span><svg aria-hidden="true"><use href="#out"/></svg></a>
+  </dialog>
+  <dialog id="chaze" aria-labelledby="chaze-title">
+    <h2 id="chaze-title">CHAZE</h2>
+    <p>I put the brand’s shoes on an AI-generated model and delivered three product photos and a ten-second ad in under an hour.</p>
+    <video src="/media/chaze.mp4" poster="/media/chaze.jpg" aria-label="CHAZE" preload="none" playsinline controls></video>
+  </dialog>
+  <template id="close-template">
+    <button class="close" type="button" aria-label="Close" autofocus><svg aria-hidden="true"><use href="#cross"/></svg></button>
+  </template>
+  <template id="share-template">
+    <div class="share">
+      <button class="inline" type="button"><svg aria-hidden="true"><use href="#copy"/></svg><span>Share video</span></button>
+      <a class="inline" target="_blank" rel="noopener">WhatsApp <svg aria-hidden="true"><use href="#out"/></svg></a>
+      <span class="result" role="status"></span>
+    </div>
+  </template>
 </body>
 </html>

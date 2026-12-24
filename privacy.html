@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Privacy notice · Febrero AI</title>
-<meta name="description" content="How Febrero AI (Pedro Febrero) uses business contact data for outreach about AI implementation.">
+<meta name="description" content="How Febrero AI handles conversations with Daniela, the optional microphone and video features, and business contact details.">
 <link rel="icon" type="image/png" href="/favicon-32.png?v=2">
 <link rel="stylesheet" href="assets/site.css">
 <style>
@@ -13,6 +13,9 @@
   h1{font-size:clamp(42px,8vw,66px);line-height:1.1;letter-spacing:-.05em;margin-bottom:15px}
   .sub{font-size:14px;color:#91849e;margin-bottom:38px}
   h2{font-size:21px;margin:35px 0 12px;letter-spacing:-.02em}
+  h3{font-size:18px;margin:24px 0 8px}
+  details{margin:18px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px}
+  summary{cursor:pointer;color:var(--ink)}details[open] summary{margin-bottom:12px}
   p,li{font-size:16px;line-height:1.8;color:#b9afc3}
   ul{padding-left:20px}li+li{margin-top:10px}a{color:#d7bfef;text-decoration:underline;text-underline-offset:4px}
   .back-link{text-decoration:none}footer{margin-top:48px;padding:20px 0 0;border-top:1px solid var(--line);background:none;font-size:13px;color:#91849e}
@@ -22,27 +25,44 @@
 <main>
   <a class="back-link" href="/">← Febrero AI</a>
   <h1>Privacy notice</h1>
-  <p class="sub">Febrero AI · Pedro Febrero · last updated 28 September 2026</p>
-
-  <p>This notice explains how I use business contact details when I write to companies about AI implementation. It applies to the emails I send to businesses in the United Kingdom and elsewhere.</p>
+  <p class="sub">Febrero AI · Pedro Febrero · last updated 23 December 2026</p>
 
   <h2>Who I am</h2>
   <p>Pedro Febrero, trading as Febrero AI, based in Lisbon, Portugal. I decide how this data is used (I am the data controller). Contact: <a href="mailto:pedro@febreroai.com">pedro@febreroai.com</a>.</p>
 
-  <h2>What data I use and where it comes from</h2>
+  <h2 id="daniela">Talking to Daniela</h2>
+  <p>Opening the chat starts a video session with Daniela, an AI assistant. LiveKit carries the stream and Beyond Presence receives the audio of Daniela’s replies to animate her avatar. Your camera stays off. You can mute Daniela, turn off video or close the chat to end the session.</p>
+  <ul>
+    <li><b>Text.</b> The chat service runs on Railway. For AI replies, it sends your question and up to eight previous messages to OpenAI.</li>
+    <li><b>Microphone.</b> You can type instead. Recording starts only when you tap the microphone and allow access. Tap again to send, or recording stops automatically after 25 seconds. OpenAI transcribes the audio. Some browsers may use their own speech recognition service instead.</li>
+    <li><b>Spoken replies.</b> ElevenLabs, MiniMax or OpenAI may receive the text of Daniela’s answer to generate her voice.</li>
+  </ul>
+  <p>The chat keeps your conversation in this tab so you can reopen it. Reload the page to clear the history in your browser. Please avoid sending sensitive or confidential details.</p>
+  <details lang="pt-PT">
+    <summary>Privacidade na conversa com a Daniela · Português</summary>
+    <p>Ao abrir a conversa, inicia uma sessão de vídeo com a Daniela, uma assistente de IA. A LiveKit transmite a sessão e a Beyond Presence usa o áudio das respostas para animar a Daniela. A sua câmara fica desligada. Pode desligar o som ou o vídeo, ou fechar a conversa para terminar a sessão.</p>
+    <p>O serviço, alojado na Railway, envia a sua pergunta e até oito mensagens anteriores à OpenAI para gerar uma resposta. A ElevenLabs, a MiniMax ou a OpenAI podem receber o texto da resposta para lhe dar voz.</p>
+    <p>Pode escrever ou tocar no microfone e autorizar a gravação. Toque novamente para enviar. A gravação termina automaticamente ao fim de 25 segundos. A OpenAI transcreve o áudio. Alguns navegadores podem usar o próprio serviço de reconhecimento de voz.</p>
+    <p>O histórico fica disponível neste separador até recarregar a página. Evite partilhar dados sensíveis ou confidenciais.</p>
+  </details>
+
+  <h2>Business outreach</h2>
+  <p>The following section explains how I use business contact details when I write to companies about AI implementation in the United Kingdom and elsewhere.</p>
+
+  <h3>What data I use and where it comes from</h3>
   <ul>
     <li>Company details (name, registration number, registered address, sector) and the names and roles of company directors, from the public <b>Companies House</b> register.</li>
     <li>The company's business email address, phone number and website, as published on the company's own website or public business listings (for example Google Maps).</li>
   </ul>
   <p>I only contact businesses at their business addresses. I do not buy personal data and I do not use sensitive data.</p>
 
-  <h2>Why I use it, and the legal basis</h2>
+  <h3>Why I use it, and the legal basis</h3>
   <p>To introduce my services to businesses that may benefit from them and to follow up once, a few days later. The legal basis is my <b>legitimate interest</b> in offering business services to other businesses (UK GDPR and EU GDPR, article 6(1)(f)). I send at most two emails unless you reply.</p>
 
-  <h2>Who else handles it</h2>
+  <h3>Who else handles it</h3>
   <p>I do not sell or share your data. Service providers process it on my behalf: email delivery (Resend, EU region), email forwarding (ImprovMX) and website hosting (GitHub Pages). The data is processed in the European Union.</p>
 
-  <h2>How long I keep it</h2>
+  <h3>How long I keep it</h3>
   <p>For as long as we are in contact, and no more than 24 months after my last email. If you ask me to stop, I keep only your email address on a suppression list, so that you are never contacted again.</p>
 
   <h2>Your rights</h2>

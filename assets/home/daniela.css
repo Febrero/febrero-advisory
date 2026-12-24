@@ -1,0 +1,152 @@
+.ask-daniela, #daniela { --portrait: url("daniela-bond.webp"); --gutter: clamp(14px, 2vw, 30px) }
+.ask-daniela {
+  position: fixed; right: var(--gutter); bottom: calc(var(--lift, 0px) + var(--gutter) + env(safe-area-inset-bottom));
+  z-index: 8; display: flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px;
+  background: #1b1b19; color: white; border-radius: 100px; font-size: 15px; font-weight: 500;
+  letter-spacing: -.025em; box-shadow: 0 5px 25px #21170d27, 0 0 0 1px #fff3;
+  transition: transform .2s, bottom .24s;
+}
+.da-photo { display: block; width: 44px; height: 44px; border-radius: 50%; background: var(--portrait) 51% 25% / 276% auto }
+.da-bars { display: flex; align-items: center; gap: 2px; color: #ff803f; height: 24px }
+.da-bars i { width: 2px; border-radius: 2px; background: currentColor; height: 6px }
+.da-bars i:nth-child(2) { height: 14px; animation-delay: -.3s }
+.da-bars i:nth-child(3) { height: 20px; animation-delay: -.6s }
+.da-bars i:nth-child(4) { height: 11px; animation-delay: -.2s }
+body:has(dialog[open]) .ask-daniela { visibility: hidden }
+#daniela {
+  position: fixed; inset: auto var(--gutter) calc(var(--gutter) + env(safe-area-inset-bottom)) auto;
+  margin: 0; padding: 0; width: min(406px, 94vw); height: min(655px, calc(100dvh - var(--gutter)*2));
+  max-height: 100dvh; overflow: hidden; background: #fff; box-shadow: 0 16px 70px #19170a2b;
+}
+#daniela[open] { display: flex; flex-direction: column }
+#daniela [hidden] { display: none }
+#daniela::backdrop { background: #1c130a29; backdrop-filter: blur(2px) }
+.da-stage {
+  flex: none; position: relative; overflow: hidden; color: #fff;
+  background: #282219 var(--portrait) center 30% / cover no-repeat;
+  height: min(31%, 225px); isolation: isolate;
+}
+.da-stage::after {
+  content: ""; z-index: -1; position: absolute; inset: 0;
+  background: linear-gradient(transparent 46%, #130d069c);
+}
+#daniela video {
+  z-index: -2; position: absolute; inset: 0; width: 100%; height: 100%; max-height: none;
+  opacity: 0; border-radius: 0; object-fit: cover; background: #201e18;
+}
+#daniela.live video { opacity: 1 }
+#daniela:is(.connecting, .live) .da-stage { height: min(35%, 229px) }
+#daniela h2 {
+  position: absolute; bottom: 17px; left: 20px; margin: 0; font-size: 28px;
+  letter-spacing: -.05em; text-shadow: 0 1px 9px #1114;
+}
+#daniela h2 small { display: block; font-size: 12px; letter-spacing: .01em; margin-top: 3px }
+#daniela button, .da-links a {
+  display: inline-flex; gap: 7px; align-items: center; justify-content: center;
+  transition: color .2s, background-color .2s;
+}
+#daniela button { min-width: 40px; min-height: 40px; border-radius: 99px }
+#daniela .da-stage button {
+  position: absolute; background: #1b130661; border: 1px solid #fff4; backdrop-filter: blur(13px);
+}
+#daniela .da-stage button:hover, #daniela .da-stage [aria-pressed=true] { background: var(--paper); color: var(--ink) }
+.da-close { top: 13px; right: 13px }
+.da-sound { top: 13px; left: 13px }
+.da-connect { bottom: 13px; right: 13px; padding-inline: 14px; font-size: 14px; font-weight: 500 }
+#daniela.speaking .da-sound { box-shadow: 0 0 0 4px #ff692976 }
+.da-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px 17px 12px }
+.da-log { display: flex; flex-direction: column; gap: 10px }
+#daniela .da-log p {
+  font: 400 15.5px/1.45 DM, sans-serif; letter-spacing: -.018em; color: var(--ink);
+  margin: 0; padding: 12px 15px; overflow-wrap: anywhere;
+  align-self: flex-start; max-width: 92%; background: #f3f2ee; border-radius: 18px 18px 18px 4px;
+}
+#daniela .da-log .mine { align-self: flex-end; color: #fff; background: var(--ink); border-radius: 18px 18px 4px 18px }
+.da-prompts { display: flex; flex-wrap: wrap; gap: 7px; margin: 16px 0 0 }
+#daniela .da-prompts button {
+  font-size: 14px; letter-spacing: -.025em; padding: 6px 14px; color: #38342f;
+  border: 1px solid #dcd7cf; font-weight: 500;
+}
+.da-prompts button::before { content: '↗'; color: #cc480b; font-size: 16px }
+#daniela .da-prompts button:hover { border-color: #ff9064; background: #fff4ee }
+.da-status { font-size: 13px; color: #645e58; padding: 6px 20px; line-height: 1.25 }
+.da-status:empty { padding: 0 }
+.da-composer {
+  flex: none; display: flex; align-items: center; gap: 4px;
+  border-radius: 28px; border: 1px solid #dad8d2; margin: 6px 14px 0; padding: 6px;
+}
+.da-composer:focus-within { border-color: #a7a29b }
+.da-composer input {
+  flex: 1; width: 0; min-width: 0; padding: 4px; background: none;
+  font: 16px DM, sans-serif; letter-spacing: -.02em; color: var(--ink); border: none; outline: none;
+}
+.da-composer input::placeholder { color: #706f6c }
+.da-mic[hidden] + input { padding-left: 12px }
+.da-mic { font-size: 19px }
+.da-mic[aria-pressed=true] { background: #ffe4d8; color: #a13509 }
+.da-send { background: var(--accent); color: #171410 }
+.da-send:disabled { background: #dedcd5 }
+.da-send svg { transform: rotate(180deg); stroke-width: 2.2 }
+.da-links { display: flex; justify-content: space-between; gap: 16px; padding: 2px 22px 5px; font-weight: 500; color: #55524a }
+.da-links a { min-height: 44px; font-size: 13px; letter-spacing: -.01em }
+.da-links svg { width: 13px }
+.da-links a:hover { color: #b53b08 }
+
+@media (min-width: 721px) {
+  .ask-daniela.compact:not(:hover,:focus-visible) { padding: 3px; background: #fff; right: 12px }
+  .compact:not(:hover,:focus-visible) .da-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .compact:not(:hover,:focus-visible) .da-bars { position: absolute; right: -2px; bottom: -1px; width: 24px; height: 24px; justify-content: center; background: #1b1b19; border-radius: 50% }
+  .compact:not(:hover,:focus-visible) .da-bars i { transform: scaleY(.65) }
+}
+
+@media (max-width: 720px) {
+  .ask-daniela { padding: 3px; border-radius: 100px; background: #fff }
+  .da-photo { width: 54px; height: 54px }
+  .da-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  .da-bars { position: absolute; right: -2px; bottom: -1px; height: 25px; width: 25px; justify-content: center; background: #1b1b19; border-radius: 50%; gap: 1.5px }
+  .da-bars i { height: 4px }
+  .da-bars i:nth-child(2) { height: 9px }
+  .da-bars i:nth-child(3) { height: 14px }
+  .da-bars i:nth-child(4) { height: 8px }
+  footer .wrap { padding-right: 64px }
+  footer .inline span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+}
+@media (max-width: 500px) {
+  #daniela {
+    inset: auto 0 0; width: 100%; max-width: none; height: min(740px, 94dvh);
+    padding-bottom: env(safe-area-inset-bottom); border-radius: 24px 24px 0 0;
+  }
+  #daniela::backdrop { background: #1c130a73 }
+}
+@media (max-height: 550px) {
+  #daniela { bottom: 0; height: 100dvh; border-radius: 14px 14px 0 0 }
+  #daniela .da-stage { height: 60px; background-position: center 26% }
+  #daniela.live .da-stage { height: 30% }
+  #daniela h2 { display: none }
+  .da-connect { left: 62px; right: auto; top: 10px; bottom: auto }
+  .da-close, .da-sound { top: 10px }
+  .da-scroll { padding: 10px 14px }
+  .da-links { padding-block: 0 }
+}
+@media (max-width: 720px) {
+  #daniela.compact .da-stage { height: 60px; background-position: center 26% }
+  #daniela.compact.live .da-stage { height: 32% }
+  #daniela.compact h2 { display: none }
+  #daniela.compact .da-connect { left: 62px; right: auto; top: 10px; bottom: auto }
+  #daniela.compact :is(.da-close,.da-sound) { top: 10px }
+  #daniela.compact .da-links { display: none }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #daniela video { transition: opacity .18s ease-out }
+  #daniela.connecting .da-connect svg { display: none }
+  #daniela.connecting .da-connect::before {
+    content: ""; width: 13px; height: 13px; border: 2px solid #1b1b1933;
+    border-top-color: currentColor; border-radius: 50%; animation: da-spin .8s linear infinite;
+  }
+  @keyframes da-spin { to { transform: rotate(1turn) } }
+  .ask-daniela:hover { transform: translateY(-2px) }
+  .ask-daniela:hover .da-bars i { animation-name: bounce; animation-duration: .5s; animation-iteration-count: infinite; animation-direction: alternate }
+  #daniela[open] { animation: rise .24s ease-out }
+  @keyframes bounce { to { transform: scaleY(.4) } }
+  @keyframes rise { from { opacity: 0; transform: translateY(14px) } }
+}
