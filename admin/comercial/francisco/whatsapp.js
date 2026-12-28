@@ -33,10 +33,11 @@ export function ligarGrupo({api,admin,avisar,atualizar,autorizado}){
     estado.textContent=!existe?'Grupo indisponível':!ligado?'Ligar o meu telefone':
       w.ativo===true?'Telefone ligado':'Telefone associado · serviço em pausa';
     estado.classList.toggle('ligado',ligado&&w.ativo===true);
-    $('wa-ajuda').textContent=!existe?'Volta a atualizar quando o grupo estiver configurado.':
-      ligado?'O teu telefone está associado a esta conta.':
+    $('wa-ajuda').textContent=!existe?'Confirma que estão apenas o Francisco, o Pedro e a Daniela. Se o grupo estiver vazio, escreve «Olá» no grupo e atualiza esta página passados uns minutos. Não partilhes contactos enquanto a ligação não estiver confirmada.':
+      ligado&&w.ativo?'Começa por «Daniela contacto Ana Costa | Empresa | email» ou «Daniela faz um email à Ana Costa com a demo». Para rever os pedidos em aberto, escreve «Daniela rascunhos».':
+      ligado?'O teu telefone já está associado. A Daniela só responde quando os dois telefones estiverem ligados. '+(admin?'O Francisco deve entrar na carteira dele e abrir WhatsApp.':'O Pedro deve abrir WhatsApp na vista de administrador.'):
       'Esta ligação é pessoal e corresponde à sessão '+(admin?'do Pedro.':'do Francisco.');
-    if(w.erro)aviso('Não foi possível confirmar o serviço do WhatsApp. Atualiza o painel antes de continuar.',true);
+    if(w.erro)aviso('Ainda não consegui confirmar o grupo. Podes usar os contactos e os emails do portal.',true);
     else if(expira){
       if(valida())aviso('Ainda não consegui confirmar a ligação. Depois de enviares a frase, volta a verificar.');
     }else if(!$('wa-ligar').disabled)aviso();

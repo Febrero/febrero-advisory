@@ -1,6 +1,6 @@
 import {ligarDaniela} from '../daniela.js?v=carteira1';
 import {criarCampos,ligarImportacao} from './importar.js?v=1';
-import {ligarGrupo} from './whatsapp.js?v=1';
+import {ligarGrupo} from './whatsapp.js?v=2';
 
 const API='https://lisboa-concierge-production.up.railway.app/api/comercial/francisco';
 const SESSAO='febrero.comercial.francisco';
