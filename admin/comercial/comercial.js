@@ -1,6 +1,7 @@
 // O servidor resolve o utilizador em cada pedido. O fragmento apenas escolhe a sessão local.
 import {ligarDaniela} from './daniela.js?v=1';
-import {ligarEquipa} from './equipa.js?v=1';
+import {ligarEquipa} from './equipa.js?v=2';
+import {ligarChamada} from './telefonar.js?v=1';
 const API = "https://lisboa-concierge-production.up.railway.app/api/comercial";
 const $ = id => document.getElementById(id);
 const HORARIO = "Europe/Lisbon";
@@ -12,7 +13,8 @@ let token = "", dados, atual, acesso, pagina = 0, validade, geracao = 0, aGuarda
 const instante = s => new Date(s).getTime();
 const data = new Intl.DateTimeFormat("pt-PT", { timeZone:HORARIO, day:"2-digit", month:"short", year:"numeric" });
 const hora = new Intl.DateTimeFormat("pt-PT", { timeZone:HORARIO, hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
-const equipa=ligarEquipa({api,quando});
+const equipa=ligarEquipa({api});
+const botaoChamada=ligarChamada({api,area:'luis',admin:modoPedro});
 const daniela=ligarDaniela({raiz:$('emails-comerciais'),api,quando,admin:modoPedro,area:'luis'});
 function quando(s) {
   return s && Number.isFinite(instante(s)) ? data.format(new Date(s)) + " · " + hora.format(new Date(s)) : "Por definir";
@@ -71,13 +73,14 @@ function login(aviso = "") {
 }
 function sair(aviso = "") {
   geracao++;
+  document.dispatchEvent(new Event('comercial:sair'));
   daniela.limpar();
   equipa.limpar();
   const anterior = token;
   dados = atual = acesso = null;
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
   for (const id of ["painel","atualizar","sair","financas","agenda"]) $(id).hidden = true;
-  for (const id of ["registos","pessoa","orcamento","contactos","empresa","quando","resumo-reuniao","indicadores"]) $(id).replaceChildren();
+  for (const id of ["registos","pessoa","orcamento","contactos","empresa","quando","resumo-reuniao","indicadores","aviso-painel"]) $(id).replaceChildren();
   $("pesquisa").value = $("endereco").value = "";
   $("filtro").value = "todas";
   document.forms.registar.reset();
@@ -99,7 +102,7 @@ async function api(caminho, body) {
     r = await fetch(API + caminho, {
       method:body ? "POST" : "GET", credentials:"omit", cache:"no-store", redirect:"error",
       headers:{ ...(autenticado ? { authorization:"Bearer " + token } : {}), ...(body ? {"content-type":"application/json"} : {}) },
-      body:body ? JSON.stringify(body) : undefined, signal:AbortSignal.timeout(caminho.endsWith('/emails') && body ? 90000 : 20000)
+      body:body ? JSON.stringify(body) : undefined, signal:AbortSignal.timeout(caminho.endsWith('/emails') && body ? 90000 : caminho.endsWith('/voz') ? 45000 : 20000)
     });
   } catch { throw Error("Não foi possível contactar o servidor. Verifica a ligação e tenta novamente."); }
   const j = await r.json().catch(() => null);
@@ -163,6 +166,7 @@ async function carregar(confirmacao = "") {
     $("painel").hidden = $("atualizar").hidden = $("sair").hidden = false;
     $("financas").hidden = !p.admin;
     $("agenda").hidden = !p.agendaUrl;
+    mensagem("aviso-painel");
     $("pessoa").textContent = p.nome + " · " + p.email;
     $("orcamento").textContent = Number.isFinite(p.saldo) ? "Daniela · " + p.saldo.toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2}) + " USD disponíveis hoje de 5,00 USD" : "";
     $("sinc").textContent = "Atualizado às " + hora.format(new Date()) + " · Lisboa";
@@ -174,7 +178,7 @@ async function carregar(confirmacao = "") {
     return true;
   } catch (e) {
     if (!token) return false;
-    if (dados) mensagem("estado", (confirmacao ? confirmacao + " " : "") + "Não foi possível atualizar. " + e.message, true);
+    if (dados) mensagem("aviso-painel", (confirmacao ? confirmacao + " " : "") + "Não foi possível atualizar. " + e.message, true);
     else if (modoPedro) {
       $("a-ler").textContent = e.message;
       $("financas").hidden = $("atualizar").hidden = $("sair").hidden = false;
@@ -221,11 +225,25 @@ function tom(estado) {
   if (["faltou","reagendar"].includes(estado)) return "pendente";
   return estado === "marcada" ? "destaque" : "";
 }
+function telefone(x) {
+  if (!x.telefone || x.bloqueada || ["recusou","cancelada"].includes(x.estado)) return null;
+  const numero=String(x.telefone).replace(/[\s().-]/g,"");
+  if (!/^\+?\d{7,15}$/.test(numero)) return null;
+  const grupo=el("span","","eq-telefone");
+  const a=el("a",x.telefone);
+  a.href="tel:"+numero;
+  grupo.append(a);
+  const b=botaoChamada(x);
+  if(b)grupo.append(b);
+  return grupo;
+}
 function linha(x) {
   const r = el("article","","linha");
   const empresa = el("div");
   empresa.append(el("strong",x.empresa || x.contacto || "Chamada"));
   if (x.contacto && x.empresa) empresa.append(el("span",x.contacto,"sub"));
+  const tel=telefone(x);
+  if(tel)empresa.append(tel);
   const acao = el("button","Registar","btn peq");
   acao.setAttribute("aria-label","Registar · " + (x.empresa || x.contacto || quando(x.inicio)));
   acao.onclick = () => detalhe(x);
@@ -243,6 +261,7 @@ function linha(x) {
 function lista() {
   const agora = Date.now();
   const q = normalizar($("pesquisa").value);
+  const numero = q.replace(/[+\s().-]/g,"");
   const futura = x => x.estado === "marcada" && instante(x.inicio) >= agora;
   const filtros = {
     todas:() => true, proximas:futura,
@@ -252,7 +271,8 @@ function lista() {
     passadas:x => x.passada, ganhas:x => x.resultado === "ganha"
   };
   const selecionadas = dados.chamadas.filter(filtros[$("filtro").value]).filter(x =>
-    !q || [x.empresa,x.contacto,x.email,x.telefone].some(v => normalizar(v).includes(q))
+    !q || [x.empresa,x.contacto,x.email,x.telefone].some(v => normalizar(v).includes(q)) ||
+    (/^\d+$/.test(numero) && String(x.telefone||"").replace(/\D/g,"").includes(numero))
   ).sort((a,b) => {
     if (futura(a) !== futura(b)) return futura(a) ? -1 : 1;
     return (instante(a.inicio) - instante(b.inicio)) * (futura(a) ? 1 : -1);
@@ -344,7 +364,8 @@ function detalhe(x) {
     a.rel = "noopener noreferrer";
     contactos.append(a);
   }
-  if (x.telefone) contacto(x.telefone,"tel:" + x.telefone.replace(/[^+0-9]/g,""));
+  const tel=telefone(x);
+  if(tel)contactos.append(tel);
   if (x.email) contacto(x.email,"mailto:" + encodeURIComponent(x.email).replace("%40","@"));
   if (linkSeguro(x.meet)) contacto("Abrir reunião ↗",linkSeguro(x.meet));
   $("email-empresa").hidden = !x.email || ["cancelada","recusou"].includes(x.estado);

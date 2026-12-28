@@ -6,13 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0a10">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Comercial · Febrero AI</title>
 <link rel="icon" href="../../favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="comercial.css">
 <link rel="stylesheet" href="daniela.css?v=1">
-<link rel="stylesheet" href="equipa.css?v=1">
-<script src="comercial.js?v=daniela1" type="module"></script>
+<link rel="stylesheet" href="equipa.css?v=2">
+<link rel="stylesheet" href="telefonar.css?v=1">
+<script src="comercial.js?v=equipa2" type="module"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -43,7 +44,44 @@
   </section>
   <section id="painel" hidden>
     <div id="equipa" hidden></div>
-    <div class="cab">
+    <p id="aviso-painel" class="msg erro" role="alert"></p>
+    <section id="area-joana" aria-label="Joana Pereira" hidden>
+      <div class="cab eq-contexto">
+        <h2>Joana Pereira <span>· Açores</span></h2>
+        <a class="btn peq" id="eq-portal" href="./acores/#pedro">Portal dos Açores →</a>
+      </div>
+      <p class="msg" id="eq-aviso" role="status"></p>
+      <div id="eq-empresas" hidden>
+        <div id="eq-emails"></div>
+        <div class="cab filtros">
+          <div><h2 id="eq-titulo" tabindex="-1">Empresas <span id="eq-total"></span></h2><p class="sub">Retornos na hora dos Açores</p></div>
+          <div class="botoes">
+            <input id="eq-pesquisa" type="search" maxlength="160" placeholder="Empresa, telefone ou localidade" aria-label="Pesquisar empresas da Joana">
+            <select id="eq-filtro" aria-label="Filtrar empresas por estado">
+              <option value="todas">Todos os estados</option>
+              <option value="ligar">Por ligar e sem resposta</option>
+              <option value="nova">Por ligar</option>
+              <option value="sem_resposta">Sem resposta</option>
+              <option value="retorno">Voltar a ligar</option>
+              <option value="pediu_email">Pediu email</option>
+              <option value="enviado">Email enviado</option>
+              <option value="interesse">Com interesse</option>
+              <option value="passada">Passada ao Pedro</option>
+              <option value="recusou">Sem interesse</option>
+              <option value="excluida">Excluída</option>
+            </select>
+          </div>
+        </div>
+        <div id="eq-lista" aria-live="polite"></div>
+        <div id="eq-paginas" class="cab" hidden>
+          <p id="eq-contagem" class="sub"></p>
+          <div class="botoes"><button id="eq-anterior" class="btn peq">Anterior</button><button id="eq-seguinte" class="btn peq">Seguinte</button></div>
+        </div>
+      </div>
+    </section>
+    <section id="area-luis" aria-label="Luís Pasadas">
+    <div class="cab eq-contexto" id="eq-contexto-luis" hidden><h2>Luís Pasadas <span>· Seguimento de 15 minutos</span></h2></div>
+    <div class="cab" id="cab-individual">
       <div><h1>Desempenho comercial</h1><p id="pessoa" class="sub"></p><p id="orcamento" class="sub"></p></div>
       <span class="sub" id="sinc"></span>
     </div>
@@ -77,6 +115,7 @@
       </div>
     </section>
     <p class="sub rodape">Na fase 1, um fecho conta quando a chamada foi realizada, a oportunidade passou ao Pedro e ele confirmou o negócio. A comissão é de 10% nos primeiros três fechos, 15% do quarto ao nono e 20% a partir do décimo.</p>
+    </section>
   </section>
 </main>
 

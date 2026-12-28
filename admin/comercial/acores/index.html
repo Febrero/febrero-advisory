@@ -6,12 +6,13 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111019">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Açores · Área comercial · Febrero AI</title>
 <link rel="icon" href="/favicon-32.png">
-<link rel="stylesheet" href="./acores.css">
+<link rel="stylesheet" href="./acores.css?v=2">
 <link rel="stylesheet" href="../daniela.css?v=1">
-<script type="module" src="./acores.js?v=daniela1"></script>
+<link rel="stylesheet" href="../telefonar.css?v=1">
+<script type="module" src="./acores.js?v=equipa2"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
@@ -32,7 +33,7 @@
   <a class="brand" href="/"><img src="/assets/logo-mark.svg" width="26" height="26" alt="">Febrero<span>AI</span></a>
   <span class="division">Comercial</span>
   <div class="actions" id="actions" hidden>
-    <a class="btn muted" href="/admin/" id="back" hidden>Painel</a>
+    <a class="btn muted" href="../#pedro" id="back" hidden>← Equipa</a>
     <button class="btn muted square" id="refresh" title="Atualizar" aria-label="Atualizar"><svg><use href="#i-atualizar"/></svg></button>
     <button class="btn muted" id="logout" title="Sair"><svg><use href="#i-sair"/></svg>Sair</button>
   </div>
@@ -105,7 +106,7 @@
   </section>
 </main>
 <dialog id="sheet" aria-labelledby="company">
-  <div class="sheetBar"><span class="eyebrow">Ficha da empresa</span><button class="btn muted square" id="close" aria-label="Fechar ficha"><svg><use href="#i-fechar"/></svg></button></div>
+  <div class="sheetBar"><a id="backList" href="../#pedro" class="btn muted" hidden>← Voltar à equipa</a><span class="eyebrow">Ficha da empresa</span><button class="btn muted square" id="close" aria-label="Fechar ficha"><svg><use href="#i-fechar"/></svg></button></div>
   <div class="sheetBody">
     <h2 id="company"></h2>
     <p id="activity"></p>

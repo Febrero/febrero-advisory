@@ -1,5 +1,7 @@
 // O utilizador é validado no servidor. O fragmento só escolhe a sessão deste navegador.
 import {ligarDaniela} from '../daniela.js?v=1';
+import {ligarChamada} from '../telefonar.js?v=1';
+import {estados as states,bloqueada as blocked,normalizar as semAcentos,numero,pesquisar,ordenar,idValido} from './empresas.js?v=1';
 const API='https://lisboa-concierge-production.up.railway.app/api/comercial/acores';
 const SESSAO='febrero.comercial.acores';
 const admin=location.hash==='#pedro';
@@ -7,7 +9,6 @@ const $=id=>document.getElementById(id);
 const local='Atlantic/Azores';
 const horario=new Intl.DateTimeFormat('pt-PT',{timeZone:local,hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 const dia=new Intl.DateTimeFormat('pt-PT',{timeZone:local,day:'2-digit',month:'short',year:'numeric'});
-const semAcentos=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const instante=s=>new Date(s).getTime();
 function quando(s){
  if(!s||!Number.isFinite(instante(s)))return '';
@@ -27,9 +28,7 @@ function utc(s){
  if(validos[0]<=Date.now())throw Error('Escolhe uma hora futura nos Açores.');
  return new Date(validos[0]).toISOString()
 }
-const states={nova:'Por ligar',sem_resposta:'Sem resposta',retorno:'Voltar a ligar',pediu_email:'Pediu email',enviado:'Email enviado',interesse:'Com interesse',passada:'Passada ao Pedro',recusou:'Sem interesse'};
 const allowedTest=new Set(['pediu_email','interesse','enviado','passada']);
-const blocked=c=>!!c.bloqueada||c.estado==='recusou';
 const state=c=>blocked(c)?'recusou':c.estado||'nova';
 const filters={
  all:['Todas',()=>true],
@@ -41,6 +40,8 @@ let token='', user=null, active=null, telId=null, view='all', timer, revision=0;
 let loading=false, saving=false, testing=false, stale=false, dirty=false, edited=false, trial=null;
 let sig='Joana Pereira', demo='', booking='';
 const daniela=ligarDaniela({raiz:$('emails-comerciais'),api:request,quando,admin,area:'joana',aoEnviar:aposEnvio});
+const botaoChamada=ligarChamada({api:request,area:'joana',admin});
+let pedida=admin?new URLSearchParams(location.search).get('empresa'):null;
 async function aposEnvio(e){
  if(!await reload())throw Error('Atualização indisponível.');
  if(!active||!$('sheet').open||active.id!==e.empresaId)return;
@@ -103,10 +104,12 @@ function showLogin(info=''){
 }
 function endSession(info=''){
  revision++;
- daniela.limpar();
+ document.dispatchEvent(new Event('comercial:sair'));
+  daniela.limpar();
  clearTimeout(timer);
  if(admin){
   try{if(localStorage.getItem('fin_token')===token)localStorage.removeItem('fin_token')}catch{}
+  try{sessionStorage.removeItem('comercial.equipa.voltar')}catch{}
  }
  if($('sheet').open)$('sheet').close();
  user=active=telId=trial=null;view='all';token='';stale=saving=testing=edited=dirty=false;
@@ -126,7 +129,7 @@ async function request(path,data){
   response=await fetch(API+path,{
    method:data?'POST':'GET',cache:'no-store',credentials:'omit',redirect:'error',
    headers:{...(auth?{authorization:'Bearer '+token}:{}),...(data?{'content-type':'application/json'}:{})},
-   body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(path==='/emails'&&data?90000:20000)
+   body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(path==='/emails'&&data?90000:path==='/voz'?45000:20000)
   });
   body=path==='/guiao'&&response.ok&&response.headers.get('content-type')?.startsWith('application/pdf')
    ? await response.blob()
@@ -166,6 +169,10 @@ $('logout').onclick=()=>{
  if(!admin&&token)request('/sair',{}).catch(()=>{});
  endSession()
 };
+addEventListener('storage',e=>{
+ if(admin&&(!e.key||e.key==='fin_token')&&e.newValue!==token)endSession()
+});
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 function timeNow(){$('clock').textContent=horario.format(new Date())}
 timeNow();setInterval(timeNow,30000);
 async function reload(){
@@ -190,7 +197,16 @@ async function reload(){
   const places=[...new Set(d.empresas.map(c=>c.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('where').replaceChildren(statusOption('','Todas as localidades'),...places.map(t=>statusOption(t,t)));
   $('where').value=places.includes(previous)?previous:'';
-  draw();return true
+  draw();
+  // A ligação identifica apenas uma ficha já autorizada nesta sessão.
+  if(admin&&pedida!==null){
+   const id=pedida;pedida=null;
+   const c=idValido(id)&&d.empresas.find(v=>v.id===id);
+   try{history.replaceState(null,'',location.pathname+'#pedro')}catch{}
+   if(c)detail(c);
+   else msg('notice','Essa ficha já não está disponível. Confirma a empresa na lista.',true)
+  }
+  return true
  }catch(err){
   if(token&&!user){$('loading').hidden=true;$('dashboard').hidden=$('actions').hidden=false;$('back').hidden=!admin}
   if(token)msg('notice',err.message,true);return false
@@ -219,12 +235,16 @@ if ($('copyBooking')) $('copyBooking').onclick=async()=>{
  }catch{msg('notice','Copia o link da Joana · '+booking)}
 };
 function phone(c){
- const digits=String(c.telefone||'').replace(/\D/g,'').replace(/^(?:00)?351(?=\d{9}$)/,'');
- if(blocked(c)||!/^([29]\d{8})$/.test(digits))return node('span',blocked(c)?'Não contactar':'Sem telefone','unavailable');
+ const digits=numero(c);
+ if(!digits)return node('span',blocked(c)?'Não contactar':'Sem telefone','unavailable');
  const display=digits.match(/.../g).join(' ');
  const call=node('a',display,'btn call');call.prepend(icon('ligar'));call.href='tel:+351'+digits;
  call.setAttribute('aria-label','Ligar para '+c.empresa+' · '+display);
- return call
+ const grupo=node('div','','opcoesTelefone');
+ grupo.append(call);
+ const b=botaoChamada(c);
+ if(b)grupo.append(b);
+ return grupo
 }
 function entry(c){
  const row=node('article','','entry'),open=node('button','','open');
@@ -242,24 +262,15 @@ function entry(c){
 function draw(){
  if(!user)return;
  const term=semAcentos($('query').value),place=$('where').value,st=$('status').value;
- const options=user.empresas.filter(c=>{
-  const tel=term.replace(/[+\s()-]/g,'');
-  const byPhone=/^\d+$/.test(tel)&&('351'+String(c.telefone).replace(/\D/g,'')).includes(tel);
-  return (!place||c.localidade===place)&&(!term||byPhone||semAcentos([c.empresa,c.atividade,c.localidade,c.ilha,c.contacto,c.email,c.site].join(' ')).includes(term))
- });
+ const corresponde=pesquisar(term);
+ const options=user.empresas.filter(c=>(!place||c.localidade===place)&&corresponde(c));
  for(const b of $('summary').children){
   const key=b.dataset.id;
   b.setAttribute('aria-pressed',String(!st&&view===key));
   b.lastChild.textContent=options.filter(filters[key][1]).length
  }
  const list=options.filter(c=>st?state(c)===st:filters[view][1](c));
- const priority=c=>blocked(c)?99:(Number(c.prioridade)||3);
- list.sort((a,b)=>{
-  const pending=c=>state(c)==='retorno'&&instante(c.retorno)<=Date.now();
-  if(pending(a)!==pending(b))return pending(a)?-1:1;
-  if((view==='due'||st==='retorno'||pending(a))&&a.retorno!==b.retorno)return instante(a.retorno)-instante(b.retorno);
-  return priority(a)-priority(b)||a.empresa.localeCompare(b.empresa,'pt')
- });
+ list.sort(ordenar(view==='due'||st==='retorno'));
  $('count').textContent=list.length+(list.length===1?' empresa':' empresas')+((view==='due'||st==='retorno')?' · por data de retorno':' · por prioridade');
  $('clear').hidden=!term&&!place&&!st&&view==='all';
  $('list').replaceChildren(...list.map(entry));
@@ -285,6 +296,7 @@ function resultChanged(){
 }
 function detail(c){
  active=c;dirty=edited=stale=false;trial=null;
+ $('backList').hidden=!admin;
  $('company').textContent=c.empresa;
  $('activity').textContent=[c.atividade,c.localidade,c.ilha].filter(Boolean).join(' · ');
  $('companyLinks').replaceChildren();$('help').hidden=$('record').hidden=$('prepare').hidden=blocked(c);
@@ -335,6 +347,7 @@ function mayClose(){
  return !(saving||testing)&&(!(dirty||edited)||confirm('Fechar a ficha sem guardar as alterações ou o rascunho?'))
 }
 $('sheet').oncancel=e=>{if(!mayClose())e.preventDefault()};
+$('backList').onclick=e=>{if(!admin||!mayClose())e.preventDefault()};
 $('close').onclick=()=>{if(mayClose())$('sheet').close()};
 $('sheet').onclose=()=>{active=null;trial=null;dirty=edited=false};
 $('record').oninput=()=>{

@@ -85,6 +85,10 @@ header{border-bottom:1px solid var(--line);background:#100f16}
 .entry{display:grid;grid-template-columns:minmax(0,1fr) 165px;align-items:center;gap:10px;padding:0 20px 0 0}
 .entry+.entry{border-top:1px solid var(--line)}
 .entry:hover{background:#1b1924}
+.opcoesTelefone{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.entry .opcoesTelefone{justify-content:center;padding-block:9px}
+.entry .opcoesTelefone>*{flex:1 0 auto;max-width:100%}
+.sheetBar:has(#backList:not([hidden])) .eyebrow{display:none}
 .open{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.82fr) minmax(0,.85fr);gap:20px;align-items:center;text-align:left;padding:19px 22px;overflow-wrap:anywhere;line-height:1.4;border-radius:9px}
 .open:focus-visible{outline-offset:-3px}
 .open strong{font-weight:600;font-size:17px;line-height:1.32;letter-spacing:-.015em}
@@ -186,7 +190,9 @@ summary::marker{font-size:11px}
   .sheetBody{padding:20px 18px calc(36px + env(safe-area-inset-bottom))}
   .script{padding:16px}
   #companyLinks{gap:6px;margin:13px 0}
-  #companyLinks .call{flex-basis:100%}
+  #companyLinks .opcoesTelefone{flex-basis:100%}
+  #companyLinks .opcoesTelefone>*{flex:1 0 auto}
+  .entry .opcoesTelefone{padding-block:0}
   #companyLinks .text{font-size:13px}
   .controls .btn{flex:auto}
   #editor .controls .primary{flex-basis:100%}
