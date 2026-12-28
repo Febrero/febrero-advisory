@@ -1,8 +1,10 @@
 // O utilizador é validado no servidor. O fragmento só escolhe a sessão deste navegador.
 import {ligarDaniela} from '../daniela.js?v=giga1';
-import {ligarChamada} from '../telefonar.js?v=3';
-import {estados as states,bloqueada as blocked,normalizar as semAcentos,numero,pesquisar,ordenar,idValido} from './empresas.js?v=2';
-import {lerContacto,preencherContacto,marcarErro,limparErro} from './contacto.js?v=1';
+import {ligarChamada} from '../telefonar.js?v=origem2';
+import {ligarConversas} from '../conversas.js?v=1';
+import {estados as states,bloqueada as blocked,normalizar as semAcentos,numero,pesquisar,ordenar,idValido,categoria,pessoas} from './empresas.js?v=3';
+import {lerContacto,preencherContacto,marcarErro,limparErro,ligarContactos,outroContacto} from './contacto.js?v=2';
+import {ligarImportacao} from './importar.js?v=1';
 const API='https://lisboa-concierge-production.up.railway.app/api/comercial/acores';
 const SESSAO='febrero.comercial.acores';
 const admin=location.hash==='#pedro';
@@ -55,7 +57,14 @@ function linksTeste(result){
  return {individual:teste+query,personalDemo:demo+query};
 }
 const daniela=ligarDaniela({raiz:$('emails-comerciais'),api:request,quando,admin,area:'joana',aoEnviar:aposEnvio});
+const conversas=ligarConversas({api:request});
 const botaoChamada=ligarChamada({api:request,area:'joana',admin});
+const limparImportacao=ligarImportacao({api:request,avisar:msg,autorizado:()=>!!token&&!!user&&!loading&&!saving&&!$('sheet').open,
+ atualizar:async(resumo,incerto=false)=>{
+  if(!incerto){view='all';$('query').value=$('where').value=$('status').value=$('category').value=''}
+  const ok=await reload();
+  if(token)msg('notice',resumo+(ok?'':' Atualiza a lista para confirmar o resultado.'),incerto||!ok);
+ }});
 let pedida=admin?new URLSearchParams(location.search).get('empresa'):null;
 let criarAoEntrar=admin&&pedida===null&&new URLSearchParams(location.search).get('nova')==='1';
 async function aposEnvio(e){
@@ -121,7 +130,7 @@ function showLogin(info=''){
 function endSession(info=''){
  revision++;
  document.dispatchEvent(new Event('comercial:sair'));
- daniela.limpar();
+ daniela.limpar();conversas.limpar();limparImportacao();
  clearTimeout(timer);
  if(admin){
   try{if(localStorage.getItem('fin_token')===token)localStorage.removeItem('fin_token')}catch{}
@@ -130,10 +139,10 @@ function endSession(info=''){
  if($('sheet').open)$('sheet').close();
  user=active=telId=trial=null;view='all';token='';stale=saving=testing=edited=dirty=false;
  $('actions').hidden=$('dashboard').hidden=true;
- $('create').disabled=true;
+ $('create').disabled=$('import').disabled=true;
  for(const id of ['record','identify','verify'])$(id).reset();
  preencherContacto();
- for(const id of ['list','identity','count','where','company','companyLinks','activity','intro','hook','to','records','trialMsg','notice','detailMsg','copied','saved'])$(id).replaceChildren();
+ for(const id of ['list','identity','count','where','category','categories','company','companyLinks','activity','intro','hook','to','records','trialMsg','notice','detailMsg','copied','saved','switchHint'])$(id).replaceChildren();
  for(const id of ['draft','subject','query','status','return','recipient','notes','person'])$(id).value='';
  for(const b of $('summary').children)b.lastChild.textContent='';
  if(admin){location.replace('/admin/');return}
@@ -195,7 +204,7 @@ function timeNow(){$('clock').textContent=horario.format(new Date())}
 timeNow();setInterval(timeNow,30000);
 async function reload(){
  if(loading||!token)return false;
- loading=true;$('refresh').disabled=$('create').disabled=true;
+ loading=true;$('refresh').disabled=$('create').disabled=$('import').disabled=true;
  try{
   const d=await request('/painel');
   if(!Array.isArray(d.empresas)||!!d.admin!==admin)throw Error('Não foi possível validar a área comercial.');
@@ -207,7 +216,14 @@ async function reload(){
   $('loading').hidden=$('sign').hidden=true;$('dashboard').hidden=$('actions').hidden=false;
   $('identity').textContent=admin?'Pedro · Equipa de '+sig:sig+' · Construção';
   $('back').hidden=!admin;msg('notice');
-  daniela.sincronizar(d);
+  daniela.sincronizar(d);conversas.ativar();
+  const cat=$('category').value;
+  const tipos=new Map();
+  for(const s of ['Açores','Lisboa',...d.empresas.map(categoria)])if(!tipos.has(semAcentos(s)))tipos.set(semAcentos(s),s);
+  const nomes=[...tipos.values()].sort((a,b)=>a.localeCompare(b,'pt'));
+  $('categories').replaceChildren(...nomes.map(v=>statusOption(v,v)));
+  $('category').replaceChildren(statusOption('','Todas as categorias'),...nomes.map(v=>statusOption(v,v)));
+  $('category').value=tipos.get(semAcentos(cat))||'';
   const previous=$('where').value;
   const places=[...new Set(d.empresas.map(c=>c.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('where').replaceChildren(statusOption('','Todas as localidades'),...places.map(t=>statusOption(t,t)));
@@ -229,7 +245,7 @@ async function reload(){
  }catch(err){
   if(token&&!user){$('loading').hidden=true;$('dashboard').hidden=$('actions').hidden=false;$('back').hidden=!admin}
   if(token)msg('notice',err.message,true);return false
- }finally{loading=false;$('refresh').disabled=false;$('create').disabled=!user}
+ }finally{loading=false;$('refresh').disabled=false;$('create').disabled=$('import').disabled=!user}
 }
 $('refresh').onclick=()=>reload();
 $('guide').onclick=async()=>{
@@ -265,25 +281,34 @@ function phone(c){
  if(b)grupo.append(b);
  return grupo
 }
-function entry(c){
+function entry(c,corresponde){
  const row=node('article','','entry'),open=node('button','','open');
- const title=node('span'),place=node('span',c.localidade||'Açores','place'),status=node('span','','state');
+ const title=node('span'),place=node('span',categoria(c),'place'),status=node('span','','state');
  const pessoa=c.contacto&&c.contacto!==nameOf(c)?c.contacto:'';
- title.append(node('strong',nameOf(c)),node('small',[pessoa,c.atividade].filter(Boolean).join(' · ')));
+ const n=blocked(c)?0:pessoas(c).length;
+ title.append(node('strong',nameOf(c)),node('small',[pessoa,c.cargo,c.atividade,n>1?n+' contactos':''].filter(Boolean).join(' · ')));
  title.firstChild.append(icon('chevron'));
  open.setAttribute('aria-label','Abrir ficha de '+nameOf(c)+' · '+(blocked(c)?'Não contactar':states[state(c)]));
- if(c.ilha)place.append(node('small',c.ilha));
+ if(c.localidade||c.ilha)place.append(node('small',[c.localidade,c.ilha].filter(Boolean).join(' · ')));
  const badge=node('span',c.bloqueada&&c.estado!=='recusou'?'Excluída':states[state(c)]||'Por ligar','badge');
  badge.dataset.state=state(c);status.append(badge);
  if(state(c)==='retorno'&&c.retorno)status.append(node('small',quando(c.retorno),instante(c.retorno)<=Date.now()?'due':''));
+ const soOutro=n>1&&corresponde&&!corresponde({...c,contactos:[c],dominiosPesquisa:[]});
  open.append(title,place,status);open.onclick=()=>detail(c);
- row.append(open,phone(c));return row
+ row.append(open);
+ if(soOutro){
+  const escolher=node('button','Escolher pessoa na ficha','btn outline');
+  escolher.type='button';
+  escolher.onclick=()=>{detail(c);$('switchPerson').focus()};
+  row.append(escolher);
+ }else row.append(phone(c));
+ return row
 }
 function draw(){
  if(!user)return;
- const term=semAcentos($('query').value),place=$('where').value,st=$('status').value;
+ const term=semAcentos($('query').value),place=$('where').value,st=$('status').value,cat=semAcentos($('category').value);
  const corresponde=pesquisar(term);
- const options=user.empresas.filter(c=>(!place||c.localidade===place)&&corresponde(c));
+ const options=user.empresas.filter(c=>(!cat||semAcentos(categoria(c))===cat)&&(!place||c.localidade===place)&&corresponde(c));
  for(const b of $('summary').children){
   const key=b.dataset.id;
   b.setAttribute('aria-pressed',String(!st&&view===key));
@@ -292,12 +317,12 @@ function draw(){
  const list=options.filter(c=>st?state(c)===st:filters[view][1](c));
  list.sort(ordenar(view==='due'||st==='retorno'));
  $('count').textContent=list.length+(list.length===1?' ficha':' fichas')+((view==='due'||st==='retorno')?' · por data de retorno':' · por prioridade');
- $('clear').hidden=!term&&!place&&!st&&view==='all';
- $('list').replaceChildren(...list.map(entry));
+ $('clear').hidden=!term&&!place&&!st&&!cat&&view==='all';
+ $('list').replaceChildren(...list.map(c=>entry(c,term&&corresponde)));
  if(!list.length)$('list').append(node('p','Nenhuma ficha nesta seleção.','empty'))
 }
-$('query').oninput=draw;$('where').onchange=draw;$('status').onchange=()=>{view='all';draw()};
-$('clear').onclick=()=>{view='all';$('query').value=$('where').value=$('status').value='';draw()};
+$('query').oninput=draw;$('category').onchange=$('where').onchange=draw;$('status').onchange=()=>{view='all';draw()};
+$('clear').onclick=()=>{view='all';$('query').value=$('where').value=$('status').value=$('category').value='';draw()};
 $('create').onclick=()=>{
  if(token&&user&&!loading&&!saving&&!$('sheet').open)detail();
 };
@@ -322,11 +347,18 @@ function resultChanged(){
   enviado:'Escolhe este resultado só depois de enviares o email.',
   pediu_email:'Confirma o endereço combinado antes de preparares a mensagem.'
  })[v]||'';
- $('prepare').hidden=!active?.id||v==='recusou'||stale||blocked(active);
- $('companyLinks').hidden=!active?.id||v==='recusou'||stale||blocked(active)||numero(active)!==numero({telefone:$('phone').value});
- if(v==='recusou')$('editor').hidden=true
+ const mudou=outroContacto()||!!active&&(
+  String(active.email||'').trim().toLowerCase()!==$('recipient').value.trim().toLowerCase()||
+  numero(active)!==numero({telefone:$('phone').value}));
+ $('prepare').hidden=!active?.id||v==='recusou'||stale||blocked(active)||mudou;
+ $('companyLinks').hidden=$('prepare').hidden;
+ $('applyPerson').hidden=!mudou||stale||v==='recusou';
+ $('switchPerson').disabled=$('applyPerson').disabled=saving||testing||stale;
+ $('switchHint').textContent=stale?'Atualiza a ficha antes de continuar.':mudou?'Guarda a ficha para usar esta pessoa. Não será enviada nenhuma mensagem.':
+  [active?.email,active?.telefone].filter(Boolean).join(' · ');
+ if(v==='recusou'||mudou)$('editor').hidden=true
 }
-function detail(c={estado:'nova'}){
+function detail(c={estado:'nova',categoria:$('category').value||'Açores'}){
  active=c;dirty=edited=stale=false;trial=null;
  const criar=!c.id;
  $('sheet').classList.toggle('creating',criar);
@@ -334,7 +366,7 @@ function detail(c={estado:'nova'}){
  $('backList').hidden=!admin;
  $('company').textContent=criar?'Nova ficha':nameOf(c);
  $('activity').textContent=criar?'Guarda o contacto para ligar ou pedir um email à Daniela.':
-  [c.contacto!==nameOf(c)&&c.contacto,c.atividade,c.localidade,c.ilha].filter(Boolean).join(' · ');
+  [c.contacto!==nameOf(c)&&c.contacto,c.cargo,categoria(c),c.atividade,c.localidade,c.ilha].filter(Boolean).join(' · ');
  $('companyLinks').replaceChildren();$('record').hidden=blocked(c);
  $('help').hidden=$('prepare').hidden=criar||blocked(c);
  $('blocked').hidden=!blocked(c);
@@ -343,7 +375,7 @@ function detail(c={estado:'nova'}){
   const pedir=node('button','Pedir email à Daniela','dm-btn dm-empresa');
   pedir.type='button';pedir.prepend(icon('mail'));
   pedir.onclick=()=>{
-   if(active?.id!==c.id||stale||saving||testing||blocked(c))return;
+   if(active?.id!==c.id||stale||saving||testing||blocked(c)||outroContacto())return;
    if(!c.email||$('recipient').value.trim().toLowerCase()!==c.email.toLowerCase()||$('result').value==='recusou'){
     msg('detailMsg','Confirma o email e guarda a ficha antes de pedir o rascunho.',true);
     $('recipient').focus();return
@@ -372,7 +404,7 @@ function detail(c={estado:'nova'}){
   if(h.nota)card.append(node('p',h.nota));
   $('records').append(card)
  }
- preencherContacto(c);$('result').value=state(c);$('return').value=localISO(c.retorno);
+ preencherContacto(blocked(c)?{}:{...c,categoria:categoria(c)});$('result').value=state(c);$('return').value=localISO(c.retorno);
  $('subject').value=$('draft').value='';
  msg('detailMsg');msg('copied');msg('trialMsg');msg('saved');
  resultChanged();
@@ -387,22 +419,25 @@ $('sheet').oncancel=e=>{if(!mayClose())e.preventDefault()};
 $('backList').onclick=e=>{if(!admin||!mayClose())e.preventDefault()};
 $('close').onclick=()=>{if(mayClose())$('sheet').close()};
 $('sheet').onclose=()=>{if(!$('sheet').open){active=null;trial=null;dirty=edited=false;preencherContacto()}};
-$('record').oninput=$('record').onchange=()=>{
+$('record').oninput=$('record').onchange=e=>{
  if(!active||stale||saving||testing)return;
+ if(e?.target===$('personIndex'))return;
  msg('saved');
  dirty=true;limparErro();resultChanged();updateTrial();
  const address=$('recipient').value.trim().toLowerCase();
  $('to').textContent='Destinatário · '+(address||'por confirmar');
  // Um link gerado para a caixa anterior nunca deve acompanhar outra morada.
- if(trial&&address!==active.email.toLowerCase()){
+ if(trial&&(outroContacto()||address!==active.email.toLowerCase())){
   $('editor').hidden=true;
   msg('detailMsg','O teste foi criado para '+active.email+'. Guarda o novo email antes de preparar outro teste.',true)
  }else msg('detailMsg')
 };
+ligarContactos({alterado:()=>$('record').oninput(),disponivel:()=>!!active&&!saving&&!testing&&!stale&&!blocked(active)});
 $('result').onchange=resultChanged;
 function lockRecord(){
  stale=true;$('fields').disabled=true;$('reload').hidden=false;
  $('companyLinks').replaceChildren();$('editor').hidden=$('prepare').hidden=$('edit').hidden=true;
+ resultChanged()
 }
 $('reload').onclick=async()=>{
  if(!active||!mayClose())return;
@@ -433,7 +468,7 @@ $('record').onsubmit=async e=>{
   if(estado==='recusou'&&!confirm('Confirmas a recusa de '+nameOf(dados)+'? Esta ficha ficará bloqueada para novos contactos.'))return;
   if(avisarPedro()&&!confirm('Passar '+nameOf(dados)+' ao Pedro e avisá-lo com esta nota?'))return;
   if(edited&&!confirm('Guardar a ficha fecha o rascunho manual. Queres continuar?'))return;
-  saving=true;$('fields').disabled=$('trial').disabled=true;
+  saving=true;$('fields').disabled=$('trial').disabled=true;resultChanged();
   $('companyLinks').hidden=true;msg('detailMsg','A guardar…');
   const r=criar?await request('/criar',dados):await request('/registar',{...dados,id:c.id,versao:c.versao});
   const id=criar?r.id:c.id;
@@ -441,7 +476,10 @@ $('record').onsubmit=async e=>{
   dirty=edited=false;
   // Mantém a ficha aberta com a versão confirmada para poder ligar ou pedir email.
   user.empresas=user.empresas.filter(item=>item.id!==id);
-  if(criar){view='all';$('query').value=$('where').value=$('status').value=''}
+  if(criar){
+   view='all';$('query').value=$('where').value=$('status').value='';
+   if(semAcentos($('category').value)!==semAcentos(dados.categoria))$('category').value=''
+  }
   draw();
   const ok=await reload();
   if(sessao!==revision)return;
@@ -483,7 +521,7 @@ function updateTrial(){
  if(!trial)msg('trialMsg',allowed?'Cria um link pessoal apenas se a empresa pediu para testar.':'Para gerar um teste a pedido da empresa, guarda o email e o resultado da chamada.')
 }
 $('prepare').onclick=()=>{
- if(!active?.id||blocked(active)||stale||saving||testing||$('result').value==='recusou')return;
+ if(!active?.id||blocked(active)||stale||saving||testing||$('result').value==='recusou'||outroContacto()||$('prepare').hidden)return;
  if(trial&&$('recipient').value.trim().toLowerCase()!==active.email.toLowerCase()){
   return msg('detailMsg','Este teste é exclusivo de '+active.email+'. Guarda a nova morada antes de preparar outro.',true)
  }
@@ -504,7 +542,7 @@ $('prepare').onclick=()=>{
 $('hideEditor').onclick=()=>{$('editor').hidden=true;$('prepare').focus()};
 for(const id of ['subject','draft'])$(id).oninput=()=>{edited=true;msg('copied')};
 async function copy(id){
- if(!active?.id||blocked(active)||stale||saving||testing||$('result').value==='recusou')return;
+ if(!active?.id||blocked(active)||stale||saving||testing||$('result').value==='recusou'||outroContacto()||$('prepare').hidden)return;
  if(trial&&$('recipient').value.trim().toLowerCase()!==active.email.toLowerCase())return;
  const field=$(id);
  if(!field.value.trim())return msg('copied','Não há texto para copiar.',true);
@@ -517,7 +555,7 @@ $('trial').onclick=async()=>{
  if(!active?.id||testing||saving||dirty||blocked(active)||stale||trial||!active.email||!allowedTest.has(active.estado))return;
  const c=active;
  if(!confirm(nameOf(c)+' pediu um teste individual para '+c.email+'? Só deves criar o acesso se a empresa o pediu. Não será enviado nenhum email.'))return;
- testing=true;$('trial').disabled=$('fields').disabled=true;msg('trialMsg','A criar o acesso individual…');
+ testing=true;$('trial').disabled=$('fields').disabled=true;resultChanged();msg('trialMsg','A criar o acesso individual…');
  try{
   const result=await request('/teste',{id:c.id,versao:c.versao});
   const urls=linksTeste(result);
@@ -537,7 +575,7 @@ $('trial').onclick=async()=>{
  }catch(err){
   if(err.status===409||err.status===403){lockRecord();msg('detailMsg',err.message,true)}
   else msg('trialMsg',err.message,true)
- }finally{testing=false;$('fields').disabled=stale;$('trial').disabled=stale}
+ }finally{testing=false;$('fields').disabled=stale;$('trial').disabled=stale;resultChanged()}
 };
 try{
  if(admin)token=localStorage.getItem('fin_token')||'';

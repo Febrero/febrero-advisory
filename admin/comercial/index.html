@@ -13,7 +13,8 @@
 <link rel="stylesheet" href="daniela.css?v=1">
 <link rel="stylesheet" href="equipa.css?v=carteira1">
 <link rel="stylesheet" href="telefonar.css?v=2">
-<script src="comercial.js?v=fichas2" type="module"></script>
+<link rel="stylesheet" href="conversas.css?v=1">
+<script src="comercial.js?v=contactos3" type="module"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -40,24 +41,26 @@
     </form>
     <p id="aviso" class="msg" role="status"></p>
     <p class="ajuda">Primeiro acesso? <a href="https://t.me/ColdCallSlaveBot" target="_blank" rel="noopener noreferrer">Abre o bot no Telegram</a>, toca em Iniciar e partilha o teu contacto.</p>
-    <p class="ajuda"><a href="./acores/">Equipa dos Açores →</a></p>
+    <p class="ajuda"><a href="./acores/">Carteira da Joana →</a></p>
   </section>
   <section id="painel" hidden>
     <div id="equipa" hidden></div>
     <p id="aviso-painel" class="msg erro" role="alert"></p>
     <section id="area-joana" aria-label="Joana Pereira" hidden>
       <div class="cab eq-contexto">
-        <h2>Joana Pereira <span>· Açores</span></h2>
+        <h2>Joana Pereira <span>· Carteira comercial</span></h2>
         <a class="btn peq" id="eq-nova" href="./acores/?nova=1#pedro">+ Novo cliente</a>
-        <a class="btn peq" id="eq-portal" href="./acores/#pedro">Portal dos Açores →</a>
+        <a class="btn peq" id="eq-portal" href="./acores/#pedro">Abrir carteira →</a>
       </div>
       <p class="msg" id="eq-aviso" role="status"></p>
       <div id="eq-empresas" hidden>
         <div id="eq-emails"></div>
+        <div id="eq-conversas"></div>
         <div class="cab filtros">
           <div><h2 id="eq-titulo" tabindex="-1">Empresas <span id="eq-total"></span></h2><p class="sub">Retornos na hora dos Açores</p></div>
           <div class="botoes">
-            <input id="eq-pesquisa" type="search" maxlength="160" placeholder="Empresa, telefone ou localidade" aria-label="Pesquisar empresas da Joana">
+            <input id="eq-pesquisa" type="search" maxlength="160" placeholder="Empresa, cargo, telefone ou domínio" aria-label="Pesquisar empresas da Joana">
+            <select id="eq-categoria" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
             <select id="eq-filtro" aria-label="Filtrar empresas por estado">
               <option value="todas">Todos os estados</option>
               <option value="ligar">Por ligar e sem resposta</option>

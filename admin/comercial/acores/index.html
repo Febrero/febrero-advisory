@@ -7,12 +7,13 @@
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#111019">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
-<title>Açores · Área comercial · GigaCorp AI</title>
+<title>Joana · Área comercial · GigaCorp AI</title>
 <link rel="icon" href="../gigacorp-icon.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="./acores.css?v=fichas1">
+<link rel="stylesheet" href="./acores.css?v=pessoas1">
 <link rel="stylesheet" href="../daniela.css?v=1">
+<link rel="stylesheet" href="../conversas.css?v=1">
 <link rel="stylesheet" href="../telefonar.css?v=2">
-<script type="module" src="./acores.js?v=fichas1"></script>
+<script type="module" src="./acores.js?v=pessoas1"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
@@ -29,6 +30,7 @@
   <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-nova" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-importar" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-4"/></symbol>
   <symbol id="i-editar" viewBox="0 0 24 24"><path d="m5 14.5 11-11a2 2 0 0 1 3 0l1.5 1.5a2 2 0 0 1 0 3l-11 11L3 21Zm9-9 4.5 4.5"/></symbol>
 </defs></svg>
 <header><div class="wrap barre">
@@ -64,7 +66,7 @@
         <path d="M136 235v33h20" stroke="#c6fce3" fill="none"/>
         <text x="164" y="274" fill="#e1fff2" font-size="16">Ponta Delgada</text>
       </svg>
-      <div class="visualText"><span class="eyebrow">Área comercial</span><h1>Açores</h1><p>Construção e especialidades</p></div>
+      <div class="visualText"><span class="eyebrow">Área comercial</span><h1>Joana</h1><p>Construção e especialidades</p></div>
     </div>
     <div class="access">
       <h2 id="loginTitle">Entrar na equipa</h2>
@@ -85,7 +87,7 @@
   </section>
   <section id="dashboard" hidden aria-labelledby="title">
     <div class="mast">
-      <div><p id="identity" class="eyebrow"></p><h1 id="title">Empresas <em>dos Açores</em></h1>
+      <div><p id="identity" class="eyebrow"></p><h1 id="title">Carteira <em>da Joana</em></h1>
       <p class="zone"><svg><use href="#i-relogio"/></svg> Hora dos Açores <time id="clock"></time></p></div>
       <nav class="links" aria-label="Recursos comerciais">
         <button class="btn outline" id="guide" title="Descarregar o guião em PDF"><svg><use href="#i-guia"/></svg>Guião</button>
@@ -95,12 +97,18 @@
       </nav>
     </div>
     <div id="emails-comerciais"></div>
+    <p class="hint" id="historyRule">As conversas de trabalho com a Daniela ficam no histórico da Joana e do Pedro.</p>
+    <div id="historico-daniela"></div>
     <div id="summary" aria-label="Filtrar por tarefa" role="group"></div>
+    <div class="finder">
+      <label class="search"><svg><use href="#i-lupa"/></svg><input type="search" id="query" placeholder="Empresa, pessoa, cargo, domínio, telefone…" aria-label="Pesquisar empresas e contactos"></label>
+      <button type="button" class="btn outline" id="import" disabled><svg><use href="#i-importar"/></svg>Importar</button>
+      <button type="button" class="btn primary" id="create" disabled><svg><use href="#i-nova"/></svg>Nova ficha</button>
+    </div>
     <div class="filters">
-      <label class="search"><svg><use href="#i-lupa"/></svg><input type="search" id="query" placeholder="Empresa, pessoa, email, telefone…" aria-label="Pesquisar empresas e contactos"></label>
+      <select id="category" aria-label="Filtrar por categoria"></select>
       <select id="where" aria-label="Filtrar por localidade"></select>
       <select id="status" aria-label="Filtrar por estado"></select>
-      <button type="button" class="btn primary" id="create" disabled><svg><use href="#i-nova"/></svg>Nova ficha</button>
     </div>
     <div class="listTop"><span id="count" aria-live="polite"></span><button id="clear" class="text">Limpar filtros</button></div>
     <p id="notice" role="status" class="msg"></p>
@@ -108,12 +116,18 @@
     <p class="fineprint">Confirma os contactos antes de ligar. Regista cada chamada para evitares repetir contactos.</p>
   </section>
 </main>
+<datalist id="categories"></datalist>
 <dialog id="sheet" aria-labelledby="company">
   <div class="sheetBar"><a id="backList" href="../#pedro" class="btn muted" hidden>← Voltar à equipa</a><span class="eyebrow">Ficha comercial</span><button type="button" id="edit" class="btn outline" hidden><svg><use href="#i-editar"/></svg>Editar ficha</button><button class="btn muted square" id="close" aria-label="Fechar ficha"><svg><use href="#i-fechar"/></svg></button></div>
   <div class="sheetBody">
     <h2 id="company"></h2>
     <p id="saved" class="msg" role="status"></p>
     <p id="activity"></p>
+    <div id="switchRow" hidden>
+      <label>Contactar<select id="switchPerson"></select></label>
+      <button class="btn primary" id="applyPerson" type="submit" form="record" hidden>Guardar ficha e usar</button>
+      <p class="hint" id="switchHint"></p>
+    </div>
     <div id="companyLinks"></div>
     <p class="warn" id="blocked" hidden>Contacto excluído. Não voltes a ligar nem a enviar emails.</p>
     <div class="columns">
@@ -137,16 +151,30 @@
       </div>
       <div>
         <form id="record" autocomplete="off">
-          <h3 id="contactTitle">Dados do contacto</h3>
-          <p class="hint" id="minimum">Indica a empresa ou o nome da pessoa e pelo menos um telefone ou email.</p>
+          <h3 id="contactTitle">Dados da ficha</h3>
+          <p class="hint" id="minimum">Indica a empresa ou o nome da pessoa. Cada contacto precisa de telefone ou email.</p>
           <fieldset id="fields">
             <div class="contactGrid">
               <label>Empresa<input id="business" maxlength="120" aria-describedby="minimum" dir="auto"></label>
+              <label>Categoria<input id="categoryName" list="categories" maxlength="60" placeholder="Escolhe ou escreve uma categoria"></label>
+            </div>
+            <label>Domínios adicionais <span class="optional">· opcional</span><input id="domains" type="text" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="6400" placeholder="exemplo.pt, grupo.com" aria-describedby="domainsHint"></label>
+            <p class="hint" id="domainsHint">Separa com vírgulas. A pesquisa já inclui os domínios dos emails e do site.</p>
+            <div class="peopleHead">
+              <h3>Contactos <span id="peopleCount"></span></h3>
+              <button id="addPerson" type="button" class="btn outline"><svg><use href="#i-nova"/></svg>Adicionar pessoa</button>
+            </div>
+            <div id="peoplePanel">
+              <label id="personPicker" hidden>Pessoa selecionada<select id="personIndex"></select></label>
+              <div class="contactGrid">
               <label>Pessoa de contacto<input id="person" maxlength="120" aria-describedby="minimum" dir="auto"></label>
+              <label>Cargo<input id="role" maxlength="120" dir="auto"></label>
               <label>Telefone<input id="phone" type="tel" inputmode="tel" maxlength="32" aria-describedby="minimum" placeholder="Fixo ou telemóvel"></label>
               <label>Email de destino<input id="recipient" type="email" maxlength="254" aria-describedby="minimum destination" autocapitalize="none" spellcheck="false"></label>
+              </div>
+              <p class="hint" id="destination">Ao guardar, esta pessoa fica selecionada para chamadas, emails e testes. Os restantes contactos mantêm-se.</p>
+              <button type="button" id="removePerson" class="text" hidden>Remover esta pessoa</button>
             </div>
-            <p class="hint" id="destination">A Daniela usa o email guardado. Revê o destinatário antes de aprovar o envio.</p>
             <details id="extras">
               <summary>Atividade, localização e site</summary>
               <div class="contactGrid">
@@ -192,6 +220,38 @@
       </div>
     </section>
     <details id="history"><summary>Histórico de contactos</summary><div id="records"></div></details>
+  </div>
+</dialog>
+<dialog id="importDialog" aria-labelledby="importTitle">
+  <div class="sheetBar"><span class="eyebrow">Carteira da Joana</span><button class="btn muted square" id="closeImport" aria-label="Fechar importação"><svg><use href="#i-fechar"/></svg></button></div>
+  <div class="sheetBody">
+    <h2 id="importTitle">Importar contactos</h2>
+    <form id="preview" autocomplete="off">
+      <div class="formats" role="group" aria-label="Formato">
+        <button type="button" class="btn" id="csv">Excel ou CSV</button>
+        <button type="button" class="btn" id="vcf">Cartões vCard</button>
+      </div>
+      <label>Categoria das novas fichas<input id="importCategory" list="categories" maxlength="60" placeholder="Açores"></label>
+      <p class="hint" id="importAdvice"></p>
+      <a id="example" href="./modelo.csv" download="Modelo-contactos-Joana.csv">Descarregar modelo CSV</a>
+      <label><span id="fileTitle"></span><input id="file" type="file"></label>
+      <button type="button" id="clearFile" class="text" hidden>Retirar ficheiro</button>
+      <label><span id="pasteTitle"></span><textarea rows="4" id="paste" autocapitalize="none" spellcheck="false"></textarea></label>
+      <p class="hint">Até 500 pessoas e 1 MB por lote. Nenhum contacto será guardado sem a tua confirmação.</p>
+      <button type="submit" class="btn primary" id="previewSubmit">Rever contactos <svg><use href="#i-seta"/></svg></button>
+    </form>
+    <section id="review" hidden>
+      <h3 id="reviewTitle" tabindex="-1">Escolhe as pessoas a importar</h3>
+      <p class="hint" id="importTotals"></p>
+      <p class="hint">A primeira pessoa escolhida de cada nova ficha fica como contacto principal. As fichas existentes mantêm a categoria e o contacto principal.</p>
+      <label class="check"><input id="selectAll" type="checkbox">Selecionar todas as pessoas</label>
+      <div id="prospects"></div>
+      <div class="importActions">
+        <button class="btn outline" id="goBack">Voltar</button>
+        <button class="btn primary" id="confirmImport" disabled>Importar seleção</button>
+      </div>
+    </section>
+    <p id="importMsg" class="msg" role="status"></p>
   </div>
 </dialog>
 </body>

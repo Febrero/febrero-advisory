@@ -26,7 +26,7 @@ export function ligarChamada({api,area,admin}){
       const fechar=botao('Fechar',()=>dialog.close(),'tv-fechar');
       const cab=tag('div','','tv-cab'),titulo=tag('h2',c.empresa);
       titulo.id='tv-'+crypto.randomUUID();dialog.setAttribute('aria-labelledby',titulo.id);
-      cab.append(tag('span',nome+' · '+(joana?'Açores':'Seguimento')),fechar);
+      cab.append(tag('span',nome+' · '+(joana?c.categoria||'Açores':'Seguimento')),fechar);
       const info=tag('p',c.telefone+' · '+(joana?'Hora dos Açores':'Hora de Lisboa'),'tv-contacto');
       const status=tag('div','A consultar a linha…','tv-estado');status.setAttribute('role','status');
       const aviso=tag('p','','tv-aviso');aviso.setAttribute('role','alert');
@@ -69,7 +69,7 @@ export function ligarChamada({api,area,admin}){
       }
       function historico(rows){
         const anteriores=rows.filter(d=>!d.ativa);
-        const chaveLista=anteriores.map(d=>[d.id,d.estado,d.audio,d.segundos].join(':')).join(',');
+        const chaveLista=anteriores.map(d=>[d.id,d.estado,d.audio,d.segundos,d.identificacao].join(':')).join(',');
         if(lista.dataset.valor===chaveLista)return;
         lista.dataset.valor=chaveLista;
         lista.replaceChildren();
@@ -79,6 +79,7 @@ export function ligarChamada({api,area,admin}){
           const row=tag('div','','tv-registo');
           const texto=tag('div');
           texto.append(tag('strong',dt.format(d.inicio)+' · '+(estados[d.estado]||'Terminada')),tag('p',(registos[d.audio]||'Sem gravação')+duracao(d.segundos)));
+          if(joana&&d.identificacao)texto.append(tag('p',d.identificacao==='operador'?'Origem · número da Joana':'Origem · número da Daniela'));
           row.append(texto);
           if(d.gravada){const b=botao('Ouvir',()=>ouvir(d,b),'tv-ouvir');row.append(b)}
           lista.append(row);
@@ -120,7 +121,7 @@ export function ligarChamada({api,area,admin}){
         if(!ativa){
           status.textContent=r.motivo||'Ligar com a Daniela';
           if(admin||r.motivo)return;
-          acoes.append(tag('p','A Daniela liga primeiro para o teu telemóvel. Atende e prime 1 para ligar à empresa pelo número da Daniela. Se desligares antes, a empresa não recebe a chamada.'),
+          acoes.append(tag('p',joana?'A Daniela liga primeiro para ti. Atende e prime 1 para ligar ao cliente com o teu número. Se a Twilio não o confirmar, a chamada usa o número da Daniela.':'A Daniela liga primeiro para o teu telemóvel. Atende e prime 1 para ligar à empresa pelo número da Daniela. Se desligares antes, a empresa não recebe a chamada.'),
             tag('p','Até 15 minutos. Quando a empresa atender, recebes o botão de gravação no Telegram privado da Daniela. Podes fechar esta janela. Se ligares diretamente pelo número, a Daniela não participa.'),
             botao('Ligar para mim',()=>executar({acao:'ligar',versao:c.versao,confirmo:true,chave}),'tv-primario'));
           return;

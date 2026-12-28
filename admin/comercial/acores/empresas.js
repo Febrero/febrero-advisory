@@ -2,6 +2,8 @@
 export const estados={nova:'Por ligar',sem_resposta:'Sem resposta',retorno:'Voltar a ligar',pediu_email:'Pediu email',enviado:'Email enviado',interesse:'Com interesse',passada:'Passada ao Pedro',recusou:'Sem interesse'};
 export const bloqueada=c=>!!c.bloqueada||c.estado==='recusou';
 export const normalizar=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
+export const categoria=c=>String(c.categoria||'').trim()||'Açores';
+export const pessoas=c=>Array.isArray(c.contactos)&&c.contactos.length?c.contactos:[c];
 export const idValido=s=>typeof s==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(s);
 export function numero(c) {
   const tel=String(c.telefone||'').replace(/\D/g,'').replace(/^(?:00)?351(?=\d{9}$)/,'');
@@ -9,9 +11,14 @@ export function numero(c) {
 }
 export function pesquisar(texto) {
   const q=normalizar(texto);
-  const tel=q.replace(/[+\s()-]/g,'');
-  return c=>!q||(/^\d+$/.test(tel)&&!!numero(c)&&('351'+numero(c)).includes(tel))||
-    normalizar([c.empresa,c.atividade,c.localidade,c.ilha,c.contacto,c.email,c.site].join(' ')).includes(q);
+  const tel=q.replace(/[+\s().-]/g,'').replace(/^00351/,'351');
+  return c=>{
+    if(!q)return true;
+    const lista=bloqueada(c)?[]:pessoas(c);
+    if(/^\d+$/.test(tel)&&lista.some(p=>numero(p)&&('351'+numero(p)).includes(tel)))return true;
+    return normalizar([c.empresa,c.atividade,c.localidade,c.ilha,categoria(c),c.nota,c.site,
+      ...(c.dominios||[]),...(c.dominiosPesquisa||[]),...lista.flatMap(p=>[p.contacto,p.email,p.cargo])].join(' ')).includes(q);
+  };
 }
 export function ordenar(retornos=false) {
   const agora=Date.now();

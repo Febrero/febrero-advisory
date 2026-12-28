@@ -1,6 +1,7 @@
 import {ligarDaniela} from './daniela.js?v=giga1';
-import {ligarChamada} from './telefonar.js?v=3';
-import {estados,bloqueada,idValido,numero,pesquisar,ordenar} from './acores/empresas.js?v=2';
+import {ligarChamada} from './telefonar.js?v=origem2';
+import {estados,bloqueada,idValido,numero,pesquisar,ordenar} from './acores/empresas.js?v=3';
+import {ligarConversas} from './conversas.js?v=1';
 
 const $=id=>document.getElementById(id);
 const escolha='comercial.equipa.area',voltar='comercial.equipa.voltar';
@@ -44,6 +45,8 @@ export function ligarEquipa({api}){
   let area='joana',empresas=[],pagina=0,regresso='';
   const root=$('equipa');
   const apiJoana=(url,x)=>api('/acores'+url,x);
+  const conversas=ligarConversas({api:apiJoana,raiz:$('eq-conversas')});
+  let categoria='';
   function selecionar(nome){
     area=nome;
     try{sessionStorage.setItem(escolha,area)}catch{}
@@ -58,7 +61,7 @@ export function ligarEquipa({api}){
   function memorizar(id){
     try{
       sessionStorage.setItem(voltar,JSON.stringify({id,pagina,pesquisa:$('eq-pesquisa').value,
-        filtro:$('eq-filtro').value,ate:Date.now()+30*60000}));
+        filtro:$('eq-filtro').value,categoria:$('eq-categoria').value,ate:Date.now()+30*60000}));
     }catch{}
   }
   function restaurar(){
@@ -69,6 +72,7 @@ export function ligarEquipa({api}){
       const s=JSON.parse(estado);
       if(!(s?.ate>Date.now()))return;
       if(typeof s.pesquisa==='string')$('eq-pesquisa').value=s.pesquisa.slice(0,160);
+      if(typeof s.categoria==='string')categoria=s.categoria.slice(0,60);
       if([...$('eq-filtro').options].some(o=>o.value===s.filtro))$('eq-filtro').value=s.filtro;
       if(Number.isSafeInteger(s.pagina)&&s.pagina>=0)pagina=s.pagina;
       if(idValido(s.id))regresso=s.id;
@@ -84,7 +88,7 @@ export function ligarEquipa({api}){
     linha.setAttribute('role','group');
     linha.setAttribute('aria-label','Escolher a pessoa para ver os emails e a carteira');
     luis=perfil('Luís Pasadas','LP','luis','Seguimento · 15 min',selecionar);
-    joana=perfil('Joana Pereira','JP','joana','Construção · Açores',selecionar);
+    joana=perfil('Joana Pereira','JP','joana','Carteira comercial',selecionar);
     linha.append(joana.card,luis.card);
     const carteira=tag('a','eq-carteira');
     carteira.href='./francisco/#pedro';
@@ -95,6 +99,7 @@ export function ligarEquipa({api}){
     modulo=ligarDaniela({raiz:$('eq-emails'),api:apiJoana,quando:quandoAcores,admin:true,area:'joana',aoEnviar:sincronizarAcores});
     botaoChamada=ligarChamada({api:apiJoana,area:'joana',admin:true});
     $('eq-pesquisa').oninput=$('eq-filtro').onchange=()=>{pagina=0;lista()};
+    $('eq-categoria').onchange=()=>{categoria=$('eq-categoria').value;pagina=0;lista()};
     $('eq-portal').onclick=()=>memorizar('');
     if($('eq-nova'))$('eq-nova').onclick=()=>memorizar('');
     for(const [id,p] of [['eq-anterior',-1],['eq-seguinte',1]]){
@@ -106,8 +111,9 @@ export function ligarEquipa({api}){
   function linhaEmpresa(c){
     const row=tag('article','linha eq-linha');
     const nome=tag('div','eq-empresa');
-    nome.append(tag('strong','',c.empresa),tag('span','sub',[c.localidade,c.ilha].filter(Boolean).join(' · ')));
-    const quem=tag('div','eq-contacto',c.contacto||'—');
+    nome.append(tag('strong','',c.empresa),tag('span','sub',[c.categoria||'Açores',c.localidade,c.ilha].filter(Boolean).join(' · ')));
+    const quem=tag('div','eq-contacto',[c.contacto,c.cargo].filter(Boolean).join(' · ')||'—');
+    if(c.contactos?.length>1)quem.append(tag('span','sub',c.contactos.length+' contactos · principal'));
     if(c.email&&!bloqueada(c))quem.append(tag('span','sub',c.email));
     const s=estado(c),situacao=tag('div','eq-situacao');
     const badge=tag('span','eq-badge',s==='excluida'?'Excluída':estados[s]||'—');
@@ -119,7 +125,9 @@ export function ligarEquipa({api}){
     prazo.append(tag('span',retorno&&Date.parse(retorno)<=Date.now()?'pendente':'',retorno?quandoAcores(retorno):'—'));
     const tel=tag('div','eq-telefone');
     const digits=numero(c);
-    if(digits){
+    const alternativa=c.contactos?.length>1&&!pesquisar($('eq-pesquisa').value)({...c,contactos:[],dominiosPesquisa:[]});
+    if(alternativa)tel.append(tag('span','sub','Escolher contacto na ficha'));
+    else if(digits){
       const a=tag('a','',digits.match(/.../g).join(' '));
       a.href='tel:+351'+digits;
       a.setAttribute('aria-label','Ligar para '+c.empresa+' · '+a.textContent);
@@ -138,7 +146,7 @@ export function ligarEquipa({api}){
   }
   function lista(){
     const q=pesquisar($('eq-pesquisa').value),f=$('eq-filtro').value||'todas';
-    const filtradas=empresas.filter(c=>q(c)&&(f==='todas'||(f==='ligar'?porLigar(c):estado(c)===f))).sort(ordenar(f==='retorno'));
+    const filtradas=empresas.filter(c=>(!categoria||(c.categoria||'Açores')===categoria)&&q(c)&&(f==='todas'||(f==='ligar'?porLigar(c):estado(c)===f))).sort(ordenar(f==='retorno'));
     const n=filtradas.length;
     $('eq-total').textContent=String(n);
     const id=regresso;
@@ -164,7 +172,7 @@ export function ligarEquipa({api}){
     }
   }
   function limpar(){
-    pedido++; modulo?.limpar();
+    pedido++; modulo?.limpar();conversas.limpar();categoria='';
     if(!root)return;
     root.hidden=$('area-joana').hidden=$('eq-contexto-luis').hidden=true;
     $('area-luis').hidden=$('cab-individual').hidden=false;
@@ -189,6 +197,12 @@ export function ligarEquipa({api}){
       if(id!==pedido)return;
       if(j?.admin!==true||j.email!=='joana@gigacorp.pt'||!Array.isArray(j.empresas))throw Error();
       empresas=j.empresas;
+      conversas.ativar();
+      const cats=[...new Set(['Açores','Lisboa',...empresas.map(c=>c.categoria).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'pt'));
+      if(!cats.includes(categoria))categoria='';
+      const filtroCat=$('eq-categoria');
+      filtroCat.replaceChildren(new Option('Todas as categorias',''),...cats.map(v=>new Option(v,v)));
+      filtroCat.value=categoria;
       const n=s=>empresas.filter(c=>estado(c)===s).length;
       joana.atualizar(j,[['Por ligar',empresas.filter(porLigar).length],['Retornos',n('retorno')],['Com interesse',n('interesse')],['Passadas',n('passada')]]);
       sec.hidden=false;
