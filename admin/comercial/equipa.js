@@ -86,7 +86,12 @@ export function ligarEquipa({api}){
     luis=perfil('Luís Pasadas','LP','luis','Seguimento · 15 min',selecionar);
     joana=perfil('Joana Pereira','JP','joana','Construção · Açores',selecionar);
     linha.append(joana.card,luis.card);
-    root.replaceChildren(cab,linha);
+    const carteira=tag('a','eq-carteira');
+    carteira.href='./francisco/#pedro';
+    const nome=tag('span','eq-identidade');
+    nome.append(tag('strong','','Francisco'),tag('span','','Business Adviser'));
+    carteira.append(nome,tag('span','','Abrir carteira →'));
+    root.replaceChildren(cab,linha,carteira);
     modulo=ligarDaniela({raiz:$('eq-emails'),api:apiJoana,quando:quandoAcores,admin:true,area:'joana',aoEnviar:sincronizarAcores});
     botaoChamada=ligarChamada({api:apiJoana,area:'joana',admin:true});
     $('eq-pesquisa').oninput=$('eq-filtro').onchange=()=>{pagina=0;lista()};

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#0b0a10">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <title>Carteira comercial · GigaCorp AI</title>
+  <link rel="icon" href="../gigacorp-icon.svg?v=1" type="image/svg+xml">
+  <link rel="stylesheet" href="../comercial.css?v=giga1">
+  <link rel="stylesheet" href="../daniela.css?v=1">
+  <link rel="stylesheet" href="francisco.css?v=2">
+  <script type="module" src="francisco.js?v=2"></script>
+</head>
+<body>
+<header><div class="wrap top">
+  <a class="marca" href="https://www.gigacorp.pt/" target="_blank" rel="noopener noreferrer"><img src="../gigacorp-inverse.svg?v=1" width="871" height="150" alt="GigaCorp AI"><span>Comercial</span></a>
+  <nav class="botoes" id="acoes" aria-label="Sessão" hidden>
+    <a class="btn peq" id="equipa" href="../#pedro" hidden>← Equipa</a>
+    <button class="btn peq" id="atualizar">Atualizar</button>
+    <button class="btn peq" id="sair">Sair</button>
+  </nav>
+</div></header>
+<main class="wrap">
+  <noscript>Ativa o JavaScript para entrares na área comercial.</noscript>
+  <p id="a-ler" class="sub" role="status">A abrir a carteira…</p>
+  <section id="acesso" hidden aria-labelledby="tit-acesso">
+    <div class="capa">
+      <small>Business Adviser</small>
+      <h1 id="tit-acesso">Carteira de<br><em>contactos.</em></h1>
+      <svg viewBox="0 0 360 177" fill="none" stroke="currentColor" aria-hidden="true">
+        <g transform="translate(68 72) rotate(-17)">
+          <rect x="2" y="2" width="194" height="128" rx="17" fill="#62475a" stroke="#90798a"/>
+          <path d="M26 27h37m-37 14h79"/>
+        </g>
+        <g transform="translate(109 33) rotate(9)">
+          <rect x="0" y="0" width="198" height="130" rx="17" fill="#292336" stroke="#a08aa7"/>
+          <circle cx="45" cy="48" r="20" fill="#403043" stroke="#e9b38c"/>
+          <circle cx="45" cy="43" r="6" stroke="#ffc49e" stroke-width="2"/>
+          <path d="M34 59c3-10 19-10 22 0" stroke="#ffc49e" stroke-width="2"/>
+          <path d="M86 41h79m-79 14h42M28 92h138m-138 13h68" stroke-linecap="round" stroke-width="4" stroke="#ac9ebd"/>
+        </g>
+        <path d="M297 12c0 18 7 25 25 25-18 0-25 7-25 25 0-18-7-25-25-25 18 0 25-7 25-25Z" fill="#ffb074" stroke="#ffb074"/>
+      </svg>
+    </div>
+    <div class="entrada">
+      <h2>Entrar na área comercial</h2>
+      <p class="sub">Usa o teu email profissional para receber um código privado de seis algarismos.</p>
+      <form id="identificar">
+        <label>Email profissional<input type="email" id="email" maxlength="254" autocomplete="username" required></label>
+        <button type="submit" class="btn primario">Enviar código por email</button>
+      </form>
+      <form id="validar" hidden>
+        <label>Código de acesso<input id="codigo" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required></label>
+        <button type="submit" class="btn primario">Entrar</button>
+        <button class="ligacao" id="voltar" type="button">Voltar ao email</button>
+      </form>
+      <p id="aviso-login" class="msg" role="status"></p>
+    </div>
+  </section>
+  <p id="aviso" class="msg" role="status"></p>
+  <section id="painel" hidden aria-labelledby="titulo">
+    <div class="cab abertura">
+      <div>
+        <small id="perfil"></small>
+        <h1 id="titulo">Carteira <em>comercial</em></h1>
+      </div>
+      <div class="botoes">
+        <button class="btn" id="importar">Importar contactos</button>
+        <button class="btn primario" id="novo">+ Novo contacto</button>
+      </div>
+    </div>
+    <nav class="botoes atalhos" aria-label="Recursos comerciais">
+      <a id="demo" target="_blank" rel="noopener noreferrer">Abrir demo ↗</a>
+      <button class="ligacao" id="copiar">Copiar link de reunião · 30 min</button>
+      <span class="sub" role="status" id="copia"></span>
+    </nav>
+    <div id="emails"></div>
+    <details id="whatsapp" hidden>
+      <summary><strong>WhatsApp</strong><span id="wa-estado"></span></summary>
+      <div id="wa-conteudo">
+        <p>Grupo «Assistente comercial para francisco»</p>
+        <p id="wa-ajuda" class="sub"></p>
+        <section id="wa-pedido" hidden>
+          <p>Confirma que só o Francisco, o Pedro e a Daniela estão no grupo. Usa o teu próprio telemóvel. Não partilhes a frase com outra pessoa.</p>
+          <button class="btn peq" id="wa-ligar" type="button">Pedir frase de ligação</button>
+          <div id="wa-chave" hidden>
+            <label>Envia esta frase no grupo em 5 minutos<input id="wa-frase" readonly autocomplete="off" spellcheck="false"></label>
+            <div class="botoes">
+              <button type="button" class="btn primario" id="wa-copiar">Copiar frase</button>
+              <button type="button" class="btn" id="wa-verificar">Verificar ligação</button>
+            </div>
+          </div>
+        </section>
+        <p class="msg" role="status" id="wa-aviso"></p>
+      </div>
+    </details>
+    <div id="resumo" role="group" aria-label="Filtrar contactos por estado"></div>
+    <div class="cab procura">
+      <h2 id="tit-lista" tabindex="-1">Contactos <span id="quantos" aria-live="polite"></span></h2>
+      <label class="pesquisar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        <input id="pesquisa" type="search" aria-label="Pesquisar por nome, cargo, empresa, telefone ou email" autocomplete="off" placeholder="Nome, empresa, email ou telefone" maxlength="160">
+      </label>
+    </div>
+    <div id="lista" aria-labelledby="tit-lista"></div>
+    <div id="paginas" class="cab" hidden>
+      <button class="btn peq" id="anterior">Anterior</button>
+      <span id="contagem" class="sub" role="status"></span>
+      <button class="btn peq" id="seguinte">Seguinte</button>
+    </div>
+  </section>
+</main>
+<dialog id="importacao" class="janela" aria-labelledby="tit-importacao">
+  <div class="cab"><h2 id="tit-importacao">Adicionar contactos</h2><button class="btn peq" id="fechar-importacao">Fechar</button></div>
+  <div id="origem">
+    <div class="botoes modos" role="group" aria-label="Origem dos contactos">
+      <button class="btn peq" id="manual">Manual</button>
+      <button class="btn peq" id="vcf">Cartão vCard</button>
+      <button class="btn peq" id="csv">Excel ou CSV</button>
+    </div>
+    <form id="prever" autocomplete="off">
+      <div id="dados-novos" class="campos"></div>
+      <div id="dados-ficheiro" hidden>
+        <p id="instrucoes"></p>
+        <a id="modelo" href="modelo.csv" download="Modelo-contactos-GigaCorp-AI.csv">Descarregar modelo CSV</a>
+        <label class="ficheiro"><span id="tit-ficheiro"></span><input id="ficheiro" type="file"></label>
+        <button class="ligacao" type="button" id="remover" hidden>Remover seleção</button>
+        <label><span id="tit-colar"></span><textarea rows="5" id="colar" spellcheck="false"></textarea></label>
+        <p class="sub">Até 500 contactos e 1 MB de cada vez. Escolhe apenas contactos profissionais que podes guardar.</p>
+      </div>
+      <p class="sub">Indica a empresa ou o nome e, pelo menos, um email ou um telefone. Podes rever a lista antes de guardar.</p>
+      <button class="btn primario" id="ver" type="submit">Rever contactos</button>
+    </form>
+  </div>
+  <section id="previa" hidden aria-labelledby="tit-previa">
+    <h3 id="tit-previa" tabindex="-1">Confirma os contactos</h3>
+    <p id="balanco"></p>
+    <label class="selecionar"><input type="checkbox" id="todos">Selecionar todos os novos contactos</label>
+    <div id="candidatos"></div>
+    <p class="sub">Só os contactos selecionados entram na carteira. Este passo não envia emails.</p>
+    <div class="botoes">
+      <button id="analisar" class="btn">Voltar</button>
+      <button id="guardar-novos" class="btn primario" disabled>Adicionar à carteira</button>
+    </div>
+  </section>
+  <p class="msg" id="aviso-importacao" role="status"></p>
+</dialog>
+<dialog class="janela" id="ficha" aria-labelledby="tit-ficha">
+  <div class="cab"><h2 id="tit-ficha">Ficha do contacto</h2><button class="btn peq" id="fechar-ficha">Fechar</button></div>
+  <form id="form-ficha" autocomplete="off">
+    <fieldset id="editar">
+      <div class="campos" id="dados-atuais"></div>
+      <label>Estado<select id="estado"><option value="novo">Novo</option><option value="contactado">Contactado</option><option value="recusou">Não contactar</option></select></label>
+      <label>Notas<textarea rows="4" id="nota" maxlength="1500" placeholder="O que ficou combinado e qual é o próximo passo?"></textarea></label>
+    </fieldset>
+    <div class="botoes">
+      <button class="btn primario" type="submit" id="salvar">Guardar alterações</button>
+      <button class="btn" type="button" id="pedir-email">Pedir email à Daniela</button>
+      <button class="btn" type="button" id="reler" hidden>Recarregar ficha</button>
+    </div>
+    <p class="sub" id="motivo"></p>
+  </form>
+  <p role="status" class="msg" id="aviso-ficha"></p>
+</dialog>
+</body>
+</html>

@@ -24,13 +24,16 @@ const badge=e=>elem('span',estados.get(e.estado),'dm-badge dm-'+e.estado);
 const validar=(e,caixa)=>e && norm(e.de)===norm(caixa) && typeof e.id==='string' && e.id &&
   Number.isSafeInteger(e.versao) && estados.has(e.estado) && [e.para,e.assunto,e.texto].every(x=>typeof x==='string');
 
-export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar}) {
+export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
   const joana=area==='joana';
-  const caixa=joana?'joana@gigacorp.pt':'pasadas@gigacorp.pt';
-  const nome=joana?'Joana Pereira':'Luís Pasadas';
+  const francisco=area==='francisco';
+  if(francisco&&(norm(perfil?.email)!=='francisco@gigacorp.pt'||!perfil?.nome?.trim()||perfil.admin!==admin))
+    throw Error('Não consegui confirmar a conta comercial.');
+  const caixa=francisco?norm(perfil.email):joana?'joana@gigacorp.pt':'pasadas@gigacorp.pt';
+  const nome=francisco?perfil.nome.trim():joana?'Joana Pereira':'Luís Pasadas';
   const avisoAcesso=admin?'A tua aprovação envia o email pela conta indicada.':'O Pedro acompanha os rascunhos e os envios.';
   const pedidoBase='Prepara um email com a demo da GigaCorp AI e o link para marcar 30 minutos com o Pedro.';
-  const exemplo='Indica o nome da empresa e o que queres incluir no email';
+  const exemplo=francisco?'Indica o contacto da carteira e o que queres incluir no email':'Indica o nome da empresa e o que queres incluir no email';
   const bloco=elem('section','','dm-bloco');
   bloco.setAttribute('aria-label','Email com a Daniela · '+nome);
   // Apenas o esqueleto é HTML estático. O conteúdo de pedidos e emails é sempre texto.
@@ -155,7 +158,7 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar}) {
     if(!visivel()||ocupado)return;
     abrir();
     const intro=elem('div','','dm-intro');
-    intro.append(elem('h2',c?.empresa||'Pedir email à Daniela'));
+    intro.append(elem('h2',c?.empresa||c?.contacto||'Pedir email à Daniela'));
     if(c)intro.append(elem('p',c.email,'dm-ajuda'));
     const pedido=campo('O que queres dizer?',original||(!c?'':teste?'Prepara um email com a demo da GigaCorp AI, o teste individual e o link de reunião de 30 minutos.':pedidoBase),1200,3);
     pedido.input.placeholder=entrada.placeholder;
@@ -288,5 +291,5 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar}) {
       if(geracao===sessao)travar(false)
     }
   }
-  return {sincronizar,limpar,ficha}
+  return {sincronizar,limpar,ficha,desmontar(){limpar();dialogo.remove();bloco.remove()}}
 }
