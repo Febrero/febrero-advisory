@@ -163,7 +163,9 @@ async function reload(){
   demo=link(d.demoUrl,['febreroai.com','www.febreroai.com'])||'https://febreroai.com/demo/empresa/';
   booking='https://febreroai.com/marcar/joana/';
   $('demo').href=$('detailDemo').href=demo;
-  $('book').href=admin?'https://febreroai.com/marcar/pedro/':booking;
+  const expected=admin?'https://febreroai.com/marcar/pedro/':booking;
+  if(d.marcarUrl!==expected)throw Error('É preciso atualizar o painel para validar o link da reunião.');
+  $('book').href=expected;
   $('bookFrom').textContent=admin?'Pedro Febrero':'Joana Pereira';
   $('loading').hidden=$('sign').hidden=true;$('dashboard').hidden=$('actions').hidden=false;
   $('identity').textContent=admin?'Pedro · Equipa de '+sig:sig+' · Construção';
@@ -192,6 +194,13 @@ $('guide').onclick=async()=>{
   msg('notice','Guião em PDF disponível nas transferências.')
  }catch(err){if(token)msg('notice',err.message,true)}
  finally{$('guide').disabled=false}
+};
+if ($('copyBooking')) $('copyBooking').onclick=async()=>{
+ if(!user||!booking)return;
+ try{
+  await navigator.clipboard.writeText(booking);
+  msg('notice','Link da Joana copiado. A origem acompanha a marcação dos 30 minutos.')
+ }catch{msg('notice','Copia o link da Joana · '+booking)}
 };
 function phone(c){
  const digits=String(c.telefone||'').replace(/\D/g,'').replace(/^(?:00)?351(?=\d{9}$)/,'');
@@ -247,9 +256,9 @@ function resultChanged(){
  $('returnRow').hidden=v!=='retorno';$('return').required=v==='retorno';
  $('notes').required=v==='passada';
  $('save').classList.toggle('danger',v==='recusou');
- $('save').textContent=v==='passada'?'Guardar e avisar o Pedro':v==='recusou'?'Registar recusa':'Guardar chamada';
+ $('save').textContent=v==='passada'&&!admin?'Guardar e avisar o Pedro':v==='recusou'?'Registar recusa':'Guardar chamada';
  $('consequence').textContent=({
-  passada:'Resume o pedido e confirma quem decide. O Pedro recebe a nota. Não é feita uma reserva.',
+  passada:admin?'A nota fica visível para a Joana. Não é feita uma reserva.':'Resume o pedido e confirma quem decide. O Pedro recebe a nota. Não é feita uma reserva.',
   recusou:'A recusa bloqueia o contacto nesta lista.',
   retorno:'O retorno fica registado nesta lista. Não é criado um convite.',
   enviado:'Escolhe este resultado só depois de enviares o email.',
@@ -281,7 +290,8 @@ function detail(c){
  $('history').hidden=!history.length;
  for(const h of history){
   const card=node('div');
-  card.append(node('small',[quando(h.em),h.por==='pedro'?'Pedro':'Joana',states[h.estado]||'Atualização'].filter(Boolean).join(' · ')));
+  const autor=({pedro:'Pedro',joana:'Joana'})[semAcentos(h.por)]||'Equipa';
+  card.append(node('small',[quando(h.em),autor,states[h.estado]||'Atualização'].filter(Boolean).join(' · ')));
   if(h.nota)card.append(node('p',h.nota));
   $('records').append(card)
  }
@@ -334,7 +344,7 @@ $('record').onsubmit=async e=>{
   if(estado==='retorno')retorno=utc($('return').value);
   if(estado==='passada'&&!nota)throw Error('Escreve uma nota para o Pedro antes de passar a oportunidade.');
   if(estado==='recusou'&&!confirm('Confirmas a recusa de '+c.empresa+'? A empresa ficará bloqueada para novos contactos.'))return;
-  if(estado==='passada'&&c.estado!==estado&&!confirm('Passar '+c.empresa+' ao Pedro e avisá-lo com esta nota?'))return;
+  if(!admin&&estado==='passada'&&c.estado!==estado&&!confirm('Passar '+c.empresa+' ao Pedro e avisá-lo com esta nota?'))return;
   if(edited&&!confirm('Já copiaste o texto do rascunho? Guardar a chamada fecha o editor.'))return;
   saving=true;$('fields').disabled=$('trial').disabled=true;msg('detailMsg','A guardar…');
   const r=await request('/registar',{id:c.id,estado,nota,email,contacto:$('person').value.trim(),retorno,versao:c.versao});

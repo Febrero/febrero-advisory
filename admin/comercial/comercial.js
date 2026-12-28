@@ -357,6 +357,18 @@ function detalhe(x) {
   $("reuniao").disabled = $("nota").disabled = $("ajuda-data").hidden = fixo;
   $("registar").querySelector("button[type=submit]").hidden = fixo;
   $("marcar").hidden ||= fixo;
+  if ($("copiar-30")) {
+    $("copiar-30").hidden = $("marcar").hidden;
+    $("copiar-30").onclick = async () => {
+      const link = linkSeguro(dados.marcarUrl);
+      if (!link || fixo) return;
+      const nome = dados.admin ? "Pedro Febrero" : "Luís Pasadas";
+      try {
+        await navigator.clipboard.writeText(link);
+        $("origem-30").textContent = "Link copiado · " + nome + ". Mantém a origem nas notas do Cal.com.";
+      } catch { $("origem-30").textContent = nome + " · " + link; }
+    };
+  }
   const futura = instante(x.inicio) > Date.now();
   for (const o of $("situacao").options) o.disabled = futura && ["realizada","faltou"].includes(o.value);
   $("bloqueio").textContent = fixo ? "O registo está fechado. Fala com o Pedro se for preciso corrigi-lo."
