@@ -121,7 +121,7 @@ export function ligarChamada({api,area,admin}){
           status.textContent=r.motivo||'Ligar com a Daniela';
           if(admin||r.motivo)return;
           acoes.append(tag('p','A Daniela liga primeiro para o teu telemóvel. Atende e prime 1 para ligar à empresa pelo número da Daniela. Se desligares antes, a empresa não recebe a chamada.'),
-            tag('p','Até 15 minutos. A chamada começa sem gravação. O número ao lado do botão permite ligar diretamente, fora da Daniela.'),
+            tag('p','Até 15 minutos. Quando a empresa atender, recebes o botão de gravação no Telegram privado da Daniela. Podes fechar esta janela. Se ligares diretamente pelo número, a Daniela não participa.'),
             botao('Ligar para mim',()=>executar({acao:'ligar',versao:c.versao,confirmo:true,chave}),'tv-primario'));
           return;
         }
@@ -129,7 +129,7 @@ export function ligarChamada({api,area,admin}){
         status.textContent=(estado||'Em curso')+' · '+(registos[ativa.audio]||'Sem gravação');
         if(admin)return;
         if(['a_ligar','confirmar'].includes(ativa.estado)){
-          acoes.append(tag('p','Prime 1 no telemóvel para passar à empresa. Para cancelar, desliga sem confirmar.'));return;
+          acoes.append(tag('p','Prime 1 para ligar à empresa ou desliga para cancelar. A gravação é opcional. O cartão chega pelo Telegram quando a empresa atender.'));return;
         }
         if(ativa.estado!=='em_linha')return;
         if(ativa.audio==='ativa'||ativa.audio==='incerta'){
@@ -137,13 +137,13 @@ export function ligarChamada({api,area,admin}){
           acoes.append(botao('Parar gravação',()=>executar({acao:'parar',id:ativa.id}),'tv-parar'),
             tag('p','Parar mantém a chamada. Se alguém retirar a autorização, para a gravação de imediato. Fechar esta janela não a interrompe.'));
         }else if(ativa.audio==='nenhum'){
-          acoes.append(tag('strong','Gravação opcional'),
+          acoes.append(tag('strong','Gravação opcional no Telegram ou aqui'),
             tag('p','«Posso gravar o resto da conversa para documentar o seu pedido? O áudio fica guardado na Twilio, acessível a mim e ao Pedro. Podemos continuar sem gravar ou parar a qualquer momento.»'),
-            tag('p','Só toca no botão se explicaste a finalidade, a outra pessoa disse que sim e tu também aceitas. Sem resposta ou em caso de dúvida, continua sem gravar.'),
+            tag('p','Se ambos aceitarem, toca uma vez no cartão do Telegram ou aqui. Só depois de um sim claro. Sem resposta, continua sem gravar.'),
             botao('Ambos autorizámos · Iniciar gravação',()=>executar({
               acao:'gravar',id:ativa.id,aceito:true,clienteAceitou:true
             }),'tv-primario'),
-            tag('p','Sem treino de IA nem avaliação de desempenho. A gravação começa apenas a partir da confirmação.'));
+            tag('p','No Telegram, usa /gravacao para recuperar o cartão. A gravação só começa após confirmação. Sem treino de IA nem avaliação de desempenho.'));
         }else acoes.append(tag('p','Para terminar a chamada, desliga no telemóvel.'));
       }
       async function consultar(silencioso){
