@@ -15,8 +15,6 @@
 .tv-estado{font-size:15px;font-weight:600;margin:16px 0 9px;padding:12px;border-radius:10px;background:#1a302f;color:#a0efd7}
 .tv-estado.tv-rec{color:#ffb1b1;background:#432531}
 .tv-acoes{display:grid;gap:12px;margin:12px 0 18px}
-.tv-acoes label{display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;color:#f3eefb}
-.tv-acoes input[type=checkbox]{width:19px;height:19px;min-height:0;flex:none;margin:1px 0 0;accent-color:#cdb4fa}
 .tv-dialog button.tv-primario,.tv-dialog button.tv-parar{padding:13px;color:#211832;font-size:15px;background:#d8c3ff}
 .tv-dialog button.tv-parar{color:#ffebed;background:#942d48;border-color:#c24c64}
 .tv-dialog button:disabled{opacity:.55;cursor:progress}

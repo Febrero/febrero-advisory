@@ -108,10 +108,6 @@ export function ligarChamada({api,area,admin}){
           }
         }
       }
-      function check(texto){
-        const label=tag('label'),input=document.createElement('input');input.type='checkbox';
-        label.append(input,tag('span',texto));acoes.append(label);return input;
-      }
       function pintar(r){
         linhas=r.chamadas;
         const ativa=r.chamadas.find(d=>d.ativa),k=[ativa?.id,ativa?.estado,ativa?.audio,r.motivo].join('/');
@@ -141,14 +137,13 @@ export function ligarChamada({api,area,admin}){
           acoes.append(botao('Parar gravação',()=>executar({acao:'parar',id:ativa.id}),'tv-parar'),
             tag('p','Parar mantém a chamada. Se alguém retirar a autorização, para a gravação de imediato. Fechar esta janela não a interrompe.'));
         }else if(ativa.audio==='nenhum'){
-          acoes.append(tag('strong','Gravação opcional'),tag('p','Pede autorização antes de gravar. Podes dizer «Posso gravar o resto da conversa para documentar o seu pedido? Fica guardado na Twilio, acessível a mim e ao Pedro. Podemos continuar sem gravar ou parar a qualquer momento.»'),
-            tag('p','A gravação das duas vozes não é usada para treino de IA nem para avaliar o comercial.'));
-          const eu=check('Quero participar na gravação.');
-          const outro=check('Expliquei a finalidade e a outra pessoa disse que sim.');
-          acoes.append(botao('Iniciar gravação',()=>{
-            if(!eu.checked||!outro.checked){aviso.textContent='Só podes gravar com a autorização dos dois.';return}
-            executar({acao:'gravar',id:ativa.id,aceito:true,clienteAceitou:true});
-          },'tv-primario'));
+          acoes.append(tag('strong','Gravação opcional'),
+            tag('p','«Posso gravar o resto da conversa para documentar o seu pedido? O áudio fica guardado na Twilio, acessível a mim e ao Pedro. Podemos continuar sem gravar ou parar a qualquer momento.»'),
+            tag('p','Só toca no botão se explicaste a finalidade, a outra pessoa disse que sim e tu também aceitas. Sem resposta ou em caso de dúvida, continua sem gravar.'),
+            botao('Ambos autorizámos · Iniciar gravação',()=>executar({
+              acao:'gravar',id:ativa.id,aceito:true,clienteAceitou:true
+            }),'tv-primario'),
+            tag('p','Sem treino de IA nem avaliação de desempenho. A gravação começa apenas a partir da confirmação.'));
         }else acoes.append(tag('p','Para terminar a chamada, desliga no telemóvel.'));
       }
       async function consultar(silencioso){

@@ -1,6 +1,6 @@
 // O utilizador é validado no servidor. O fragmento só escolhe a sessão deste navegador.
 import {ligarDaniela} from '../daniela.js?v=1';
-import {ligarChamada} from '../telefonar.js?v=1';
+import {ligarChamada} from '../telefonar.js?v=2';
 import {estados as states,bloqueada as blocked,normalizar as semAcentos,numero,pesquisar,ordenar,idValido} from './empresas.js?v=1';
 const API='https://lisboa-concierge-production.up.railway.app/api/comercial/acores';
 const SESSAO='febrero.comercial.acores';
