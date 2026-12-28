@@ -9,10 +9,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Açores · Área comercial · GigaCorp AI</title>
 <link rel="icon" href="../gigacorp-icon.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="./acores.css?v=giga1">
+<link rel="stylesheet" href="./acores.css?v=fichas1">
 <link rel="stylesheet" href="../daniela.css?v=1">
 <link rel="stylesheet" href="../telefonar.css?v=2">
-<script type="module" src="./acores.js?v=giga1"></script>
+<script type="module" src="./acores.js?v=fichas1"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
@@ -28,6 +28,8 @@
   <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/></symbol>
   <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-nova" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-editar" viewBox="0 0 24 24"><path d="m5 14.5 11-11a2 2 0 0 1 3 0l1.5 1.5a2 2 0 0 1 0 3l-11 11L3 21Zm9-9 4.5 4.5"/></symbol>
 </defs></svg>
 <header><div class="wrap barre">
   <a class="brand" href="https://www.gigacorp.pt/" target="_blank" rel="noopener noreferrer"><img src="../gigacorp-inverse.svg?v=1" width="871" height="150" alt="GigaCorp AI"></a>
@@ -95,9 +97,10 @@
     <div id="emails-comerciais"></div>
     <div id="summary" aria-label="Filtrar por tarefa" role="group"></div>
     <div class="filters">
-      <label class="search"><svg><use href="#i-lupa"/></svg><input type="search" id="query" placeholder="Empresa, atividade, telefone…" aria-label="Pesquisar empresas"></label>
+      <label class="search"><svg><use href="#i-lupa"/></svg><input type="search" id="query" placeholder="Empresa, pessoa, email, telefone…" aria-label="Pesquisar empresas e contactos"></label>
       <select id="where" aria-label="Filtrar por localidade"></select>
       <select id="status" aria-label="Filtrar por estado"></select>
+      <button type="button" class="btn primary" id="create" disabled><svg><use href="#i-nova"/></svg>Nova ficha</button>
     </div>
     <div class="listTop"><span id="count" aria-live="polite"></span><button id="clear" class="text">Limpar filtros</button></div>
     <p id="notice" role="status" class="msg"></p>
@@ -106,9 +109,10 @@
   </section>
 </main>
 <dialog id="sheet" aria-labelledby="company">
-  <div class="sheetBar"><a id="backList" href="../#pedro" class="btn muted" hidden>← Voltar à equipa</a><span class="eyebrow">Ficha da empresa</span><button class="btn muted square" id="close" aria-label="Fechar ficha"><svg><use href="#i-fechar"/></svg></button></div>
+  <div class="sheetBar"><a id="backList" href="../#pedro" class="btn muted" hidden>← Voltar à equipa</a><span class="eyebrow">Ficha comercial</span><button type="button" id="edit" class="btn outline" hidden><svg><use href="#i-editar"/></svg>Editar ficha</button><button class="btn muted square" id="close" aria-label="Fechar ficha"><svg><use href="#i-fechar"/></svg></button></div>
   <div class="sheetBody">
     <h2 id="company"></h2>
+    <p id="saved" class="msg" role="status"></p>
     <p id="activity"></p>
     <div id="companyLinks"></div>
     <p class="warn" id="blocked" hidden>Contacto excluído. Não voltes a ligar nem a enviar emails.</p>
@@ -132,19 +136,40 @@
         <p class="hint">Origem do botão · <b id="bookFrom">Joana Pereira</b>. Mantém a origem nas notas do Cal.com e confirma o fuso dos Açores. O email da Joana leva o link dela.</p>
       </div>
       <div>
-        <form id="record">
-          <h3>Registar chamada</h3>
+        <form id="record" autocomplete="off">
+          <h3 id="contactTitle">Dados do contacto</h3>
+          <p class="hint" id="minimum">Indica a empresa ou o nome da pessoa e pelo menos um telefone ou email.</p>
           <fieldset id="fields">
-            <label>Resultado<select id="result" required></select></label>
-            <label>Nome e função<input id="person" maxlength="80" autocomplete="off"></label>
-            <label>Email de contacto<input id="recipient" type="email" maxlength="180" autocomplete="off"></label>
+            <div class="contactGrid">
+              <label>Empresa<input id="business" maxlength="120" aria-describedby="minimum" dir="auto"></label>
+              <label>Pessoa de contacto<input id="person" maxlength="120" aria-describedby="minimum" dir="auto"></label>
+              <label>Telefone<input id="phone" type="tel" inputmode="tel" maxlength="32" aria-describedby="minimum" placeholder="Fixo ou telemóvel"></label>
+              <label>Email de destino<input id="recipient" type="email" maxlength="254" aria-describedby="minimum destination" autocapitalize="none" spellcheck="false"></label>
+            </div>
+            <p class="hint" id="destination">A Daniela usa o email guardado. Revê o destinatário antes de aprovar o envio.</p>
+            <details id="extras">
+              <summary>Atividade, localização e site</summary>
+              <div class="contactGrid">
+                <label>Atividade<input id="sector" maxlength="180"></label>
+                <label>Site<input id="website" type="text" inputmode="url" maxlength="250" autocapitalize="none" spellcheck="false" placeholder="www.exemplo.pt"></label>
+                <label>Localidade<input id="town" maxlength="100"></label>
+                <label>Ilha<input id="island" list="islands" maxlength="100"></label>
+                <datalist id="islands">
+                  <option value="São Miguel"></option><option value="Santa Maria"></option><option value="Terceira"></option>
+                  <option value="Graciosa"></option><option value="São Jorge"></option><option value="Pico"></option>
+                  <option value="Faial"></option><option value="Flores"></option><option value="Corvo"></option>
+                </datalist>
+              </div>
+            </details>
+            <h3>Seguimento</h3>
+            <label>Estado<select id="result" required></select></label>
             <label id="returnRow">Voltar a ligar · hora dos Açores<input id="return" type="datetime-local"></label>
-            <label>Notas para o Pedro<textarea id="notes" rows="3" maxlength="1200" placeholder="Tarefa, programa atual, quem decide e próximo passo"></textarea></label>
+            <label>Notas<textarea id="notes" rows="3" maxlength="1500" placeholder="O que ficou combinado e qual o próximo passo?"></textarea></label>
             <p id="consequence" class="hint"></p>
-            <button type="submit" class="btn primary" id="save">Guardar chamada</button>
+            <button type="submit" class="btn primary" id="save">Guardar ficha</button>
           </fieldset>
         </form>
-        <p role="status" class="msg" id="detailMsg"></p>
+        <p role="status" class="msg" id="detailMsg" tabindex="-1"></p>
         <button class="btn outline" id="reload" hidden>Recarregar ficha</button>
         <button class="btn outline" id="prepare"><svg><use href="#i-mail"/></svg>Modelo manual e teste individual</button>
       </div>

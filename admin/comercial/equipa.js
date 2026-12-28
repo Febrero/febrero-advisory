@@ -1,6 +1,6 @@
 import {ligarDaniela} from './daniela.js?v=giga1';
 import {ligarChamada} from './telefonar.js?v=3';
-import {estados,bloqueada,idValido,numero,pesquisar,ordenar} from './acores/empresas.js?v=1';
+import {estados,bloqueada,idValido,numero,pesquisar,ordenar} from './acores/empresas.js?v=2';
 
 const $=id=>document.getElementById(id);
 const escolha='comercial.equipa.area',voltar='comercial.equipa.voltar';
@@ -96,6 +96,7 @@ export function ligarEquipa({api}){
     botaoChamada=ligarChamada({api:apiJoana,area:'joana',admin:true});
     $('eq-pesquisa').oninput=$('eq-filtro').onchange=()=>{pagina=0;lista()};
     $('eq-portal').onclick=()=>memorizar('');
+    if($('eq-nova'))$('eq-nova').onclick=()=>memorizar('');
     for(const [id,p] of [['eq-anterior',-1],['eq-seguinte',1]]){
       $(id).onclick=()=>{pagina+=p;lista();$('eq-titulo').focus({preventScroll:true});$('eq-titulo').scrollIntoView({block:'center'})};
     }

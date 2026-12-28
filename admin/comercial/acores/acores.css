@@ -75,7 +75,7 @@ header{border-bottom:1px solid var(--line);background:#100f16}
 .metric b{font-size:29px;font-weight:600;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums}
 .metric[aria-pressed=true]{border-color:#a790d8;color:#f4ecff;background:#2c243e}
 .metric[aria-pressed=true] b{color:var(--accent)}
-.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,220px) minmax(0,205px);gap:10px}
+.filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,200px) minmax(0,185px) auto;gap:10px}
 .search{display:block;position:relative}
 .search input{padding-left:42px;margin:0}
 .search svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--grey)}
@@ -108,7 +108,10 @@ header{border-bottom:1px solid var(--line);background:#100f16}
 .fineprint{margin-top:15px}
 dialog{background:var(--card);color:var(--ink);border:1px solid #3a3748;border-radius:19px;width:min(920px,94vw);max-width:100%;max-height:92dvh;overscroll-behavior:contain;padding:0;scrollbar-color:#51485e transparent}
 dialog::backdrop{background:#030309bd;backdrop-filter:blur(4px)}
-.sheetBar{position:sticky;top:0;z-index:2;justify-content:space-between;padding:8px 20px 8px 30px;background:var(--card);border-bottom:1px solid var(--line)}
+.sheetBar{position:sticky;top:0;z-index:2;gap:10px;padding:8px 20px 8px 30px;background:var(--card);border-bottom:1px solid var(--line)}
+.sheetBar>.eyebrow,#backList{margin-right:auto}
+#edit{font-size:13px;min-height:40px;padding:7px 12px}
+.sheetBar #close{flex-shrink:0}
 .sheetBody{padding:24px 30px 32px}
 #activity{margin-top:7px}
 #companyLinks{margin:18px 0 22px}
@@ -129,6 +132,22 @@ summary::marker{font-size:11px}
 #save.danger{color:#ffc4ce;background:#502734}
 #prepare,#reload{margin-top:10px}
 #record textarea{font-size:16px}
+#record{container-type:inline-size}
+#sheet.creating{width:min(690px,94vw)}
+#sheet.creating .columns{grid-template-columns:minmax(0,1fr)}
+#sheet.creating #activity{margin:8px 0 0}
+#sheet.creating #contactTitle{display:none}
+#minimum{margin-top:7px}
+#destination,#minimum{font-size:13px}
+#record,#detailMsg,#extras,#fields :is(input,textarea,select){scroll-margin-top:78px}
+.contactGrid{display:grid;grid-template-columns:minmax(0,1fr);gap:11px 15px}
+#extras{margin:0;border-top:0;border-bottom:1px solid var(--line);padding-bottom:8px}
+#extras .contactGrid{padding:5px 0 12px}
+#extras summary{padding:10px 0}
+#fields h3{margin-top:6px}
+#fields [aria-invalid=true]{border-color:var(--red)}
+.fieldError{display:block;color:var(--red);font-size:13px;margin-top:5px}
+@container(min-width:480px){.contactGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #editor{margin-top:24px;padding-top:24px;scroll-margin-top:65px;border-top:1px solid var(--line);gap:10px}
 .editorTop{justify-content:space-between;flex-wrap:wrap}
 #to{overflow-wrap:anywhere}
@@ -149,6 +168,7 @@ summary::marker{font-size:11px}
   .entry{padding-right:14px;grid-template-columns:minmax(0,1fr) 145px}
   .filters{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .search{grid-column:1/-1}
+  #create{grid-column:1/-1;min-height:46px}
 }
 @media(max-width:710px){
   .barre{gap:10px;min-height:60px}
@@ -184,8 +204,10 @@ summary::marker{font-size:11px}
   .call{min-height:45px}
   .unavailable{text-align:left}
   .columns{grid-template-columns:minmax(0,1fr)}
-  dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
-  .sheetBar{padding:6px 12px 6px 20px}
+  dialog,#sheet.creating{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+  .sheetBar{padding:6px 12px 6px 20px;gap:5px}
+  #sheet #backList{padding:6px 0;font-size:13px}
+  #sheet #edit{padding:8px;gap:5px}
   .sheetBody{padding:20px 18px calc(36px + env(safe-area-inset-bottom))}
   .script{padding:16px}
   #companyLinks{gap:6px;margin:13px 0}
@@ -196,6 +218,7 @@ summary::marker{font-size:11px}
   .controls .btn{flex:auto}
   #editor .controls .primary{flex-basis:100%}
 }
+@media(max-width:385px){.sheetBar .eyebrow{font-size:11px;letter-spacing:.08em}#sheet #edit svg{display:none}}
 @media(max-width:470px){body:has(#dashboard:not([hidden])) .division{display:none}}
 @media(max-width:425px){.access{padding:20px}.visualText{padding:20px}.filters select{font-size:13px}.open strong{font-size:16px}}
 @media(max-width:355px){.barre{flex-wrap:wrap}.actions .btn{padding:5px}.links .btn{font-size:12px}.metric{padding:9px}.open .state{max-width:87px}.visual p{max-width:145px}.access .primary{font-size:14px}.sheetBody{padding-inline:13px}}

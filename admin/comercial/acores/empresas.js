@@ -21,6 +21,6 @@ export function ordenar(retornos=false) {
     const da=data(a),db=data(b);
     if((da<=agora)!==(db<=agora))return da<=agora?-1:1;
     if((retornos||da<=agora)&&da!==db)return da-db;
-    return prioridade(a)-prioridade(b)||a.empresa.localeCompare(b.empresa,'pt');
+    return prioridade(a)-prioridade(b)||(a.empresa||a.contacto||'').localeCompare(b.empresa||b.contacto||'','pt');
   };
 }
