@@ -341,6 +341,7 @@ function detalhe(x) {
   if (linkSeguro(x.meet)) contacto("Abrir reunião ↗",linkSeguro(x.meet));
   $("marcar").hidden = !linkSeguro(dados.marcarUrl);
   $("marcar").href = linkSeguro(dados.marcarUrl);
+  if ($("origem-30")) $("origem-30").textContent = dados.admin ? "Origem · Pedro Febrero" : "Origem · Luís Pasadas. Mantém a origem nas notas do Cal.com.";
   $("situacao").value = x.estado;
   $("nota").value = x.nota || "";
   $("nota").maxLength = 1200;

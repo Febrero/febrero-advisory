@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#111019">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
+<title>Açores · Área comercial · Febrero AI</title>
+<link rel="icon" href="/favicon-32.png">
+<link rel="stylesheet" href="./acores.css">
+<script type="module" src="./acores.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
+  <symbol id="i-seta" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-abrir" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="i-ligar" viewBox="0 0 24 24"><path d="M7.1 3H4a2 2 0 0 0-2 2.2C3.2 14 10 20.8 18.8 22a2 2 0 0 0 2.2-2v-3.1a2 2 0 0 0-1.6-2l-3.5-.8a2 2 0 0 0-1.9.6l-1.4 1.4a16 16 0 0 1-4.7-4.7L9.3 10a2 2 0 0 0 .6-1.9l-.8-3.5A2 2 0 0 0 7.1 3Z"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-lupa" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="i-atualizar" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2.1 6.3M3.3 4v7.5h7.5"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M11 3H4v18h7M9 12h12m-5-5 5 5-5 5"/></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><path d="M12 6C8 3 6 4 2 4v15c4 0 6-1 10 2 4-3 6-2 10-2V4c-4 0-6-1-10 2Zm0 0v15"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="m3 7 9 6 9-6"/></symbol>
+  <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V5a2 2 0 0 1 2-2h11v1"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs></svg>
+<header><div class="wrap barre">
+  <a class="brand" href="/"><img src="/assets/logo-mark.svg" width="26" height="26" alt="">Febrero<span>AI</span></a>
+  <span class="division">Comercial</span>
+  <div class="actions" id="actions" hidden>
+    <a class="btn muted" href="/admin/" id="back" hidden>Painel</a>
+    <button class="btn muted square" id="refresh" title="Atualizar" aria-label="Atualizar"><svg><use href="#i-atualizar"/></svg></button>
+    <button class="btn muted" id="logout" title="Sair"><svg><use href="#i-sair"/></svg>Sair</button>
+  </div>
+</div></header>
+<main class="wrap">
+  <noscript>Ativa o JavaScript para entrares na área comercial.</noscript>
+  <div id="loading" role="status">A abrir a área comercial…</div>
+  <section id="sign" hidden aria-labelledby="loginTitle">
+    <div class="visual">
+      <svg viewBox="0 0 540 385" class="island" aria-hidden="true" focusable="false">
+        <defs>
+          <linearGradient id="tinta" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f8f2ff"/><stop offset="1" stop-color="#9181bb"/></linearGradient>
+          <pattern id="grid" patternUnits="userSpaceOnUse" width="36" height="36"><path d="M36 0H0V36" fill="none" stroke="#f2e3ff" stroke-width=".7" opacity=".18"/></pattern>
+          <path id="costa" d="M56 185q-20-19-2-36l18-24 47 4 25 26 33 4 29-19 36 2 9-11 45 4 19-17 42-1 24-19 63-4 26 10 21 22-4 24-13 22-27 4-27-6-22 12-29-3-14 9-36-5-37 16-23 5-16-3-32 11-27-7-20 8-20-4-18 7-47-10-29-12Z"/>
+        </defs>
+        <rect width="540" height="385" fill="url(#grid)"/>
+        <g transform="translate(-23 14) rotate(7 270 190)" stroke="url(#tinta)" fill="none">
+          <g id="isobatas"></g>
+          <use href="#costa" fill="#746989" fill-opacity=".72" stroke-width="1.7"/>
+          <g opacity=".63" stroke-width="1">
+            <path d="M61 171q2-52 54-32t63 44q7 25-36 23t-81-35ZM76 161q8-30 39-12t29 34q-3 17-28 9T76 161ZM96 164q4-18 17-8t6 19q-9 4-23-11Z"/>
+            <path d="M193 172q26-32 65-27t57-15q34-1 88-22t76 21q-5 41-56 34t-62 7q-57-14-96 14t-72-12ZM222 169q22-23 50-16t62-14q34-3 89-24t38 30q-16 13-38 7t-63 7q-59-5-89 14t-49-4ZM333 150q33 0 74-22t36 13q-27-7-54 2t-56 7Z"/>
+          </g>
+        </g>
+        <circle cx="136" cy="225" r="17" fill="#d9ffe9" opacity=".18"/><circle cx="136" cy="225" r="6" fill="#c6fce3"/>
+        <path d="M136 235v33h20" stroke="#c6fce3" fill="none"/>
+        <text x="164" y="274" fill="#e1fff2" font-size="16">Ponta Delgada</text>
+      </svg>
+      <div class="visualText"><span class="eyebrow">Área comercial</span><h1>Açores</h1><p>Construção e especialidades</p></div>
+    </div>
+    <div class="access">
+      <h2 id="loginTitle">Entrar na equipa</h2>
+      <p>Consulta as empresas, prepara cada chamada e acompanha as respostas.</p>
+      <form id="identify">
+        <label>Email profissional<input type="email" name="email" autocomplete="username" maxlength="254" required></label>
+        <label>Telemóvel<input type="tel" name="telefone" autocomplete="tel" inputmode="tel" maxlength="25" required></label>
+        <button class="btn primary">Receber código no Telegram <svg><use href="#i-seta"/></svg></button>
+      </form>
+      <form id="verify" hidden>
+        <label>Código do Telegram<input id="code" name="codigo" maxlength="6" minlength="6" pattern="[0-9]{6}" inputmode="numeric" autocomplete="one-time-code" required></label>
+        <button class="btn primary">Entrar <svg><use href="#i-seta"/></svg></button>
+        <button class="btn quiet" type="button" id="change">Voltar aos meus dados</button>
+      </form>
+      <p id="loginMsg" class="msg" role="status"></p>
+      <p class="onboard">Primeiro acesso? <a href="https://t.me/ColdCallSlaveBot" target="_blank" rel="noopener noreferrer">Abre a Daniela no Telegram <svg><use href="#i-abrir"/></svg></a>, toca em Iniciar e partilha o teu próprio contacto.</p>
+    </div>
+  </section>
+  <section id="dashboard" hidden aria-labelledby="title">
+    <div class="mast">
+      <div><p id="identity" class="eyebrow"></p><h1 id="title">Empresas <em>dos Açores</em></h1>
+      <p class="zone"><svg><use href="#i-relogio"/></svg> Hora dos Açores <time id="clock"></time></p></div>
+      <nav class="links" aria-label="Recursos comerciais">
+        <button class="btn outline" id="guide" title="Descarregar o guião em PDF"><svg><use href="#i-guia"/></svg>Guião</button>
+        <a class="btn outline" id="demo" target="_blank" rel="noopener noreferrer">Demo <svg><use href="#i-abrir"/></svg></a>
+        <a class="btn outline" href="https://webmail.amen.pt/" target="_blank" rel="noopener noreferrer">Webmail <svg><use href="#i-abrir"/></svg></a>
+      </nav>
+    </div>
+    <div id="summary" aria-label="Filtrar por tarefa" role="group"></div>
+    <div class="filters">
+      <label class="search"><svg><use href="#i-lupa"/></svg><input type="search" id="query" placeholder="Empresa, atividade, telefone…" aria-label="Pesquisar empresas"></label>
+      <select id="where" aria-label="Filtrar por localidade"></select>
+      <select id="status" aria-label="Filtrar por estado"></select>
+    </div>
+    <div class="listTop"><span id="count" aria-live="polite"></span><button id="clear" class="text">Limpar filtros</button></div>
+    <p id="notice" role="status" class="msg"></p>
+    <div id="list"></div>
+    <p class="fineprint">Confirma os contactos antes de ligar. Regista cada chamada para evitares repetir contactos.</p>
+  </section>
+</main>
+<dialog id="sheet" aria-labelledby="company">
+  <div class="sheetBar"><span class="eyebrow">Ficha da empresa</span><button class="btn muted square" id="close" aria-label="Fechar ficha"><svg><use href="#i-fechar"/></svg></button></div>
+  <div class="sheetBody">
+    <h2 id="company"></h2>
+    <p id="activity"></p>
+    <div id="companyLinks"></div>
+    <p class="warn" id="blocked" hidden>Contacto excluído. Não voltes a ligar nem a enviar emails.</p>
+    <div class="columns">
+      <div id="help">
+        <div class="script">
+          <h3>Para abrir a conversa</h3>
+          <p id="intro"></p>
+          <p class="key" id="hook"></p>
+          <details><summary>Se puder falar agora</summary>
+            <p>“A pensar na última obra, como é que o pedido chegou? O que tiveram de voltar a escrever ou conferir?”</p>
+            <p>“Quantos recebem por semana? Quanto tempo demora cada um e que programa utilizam?”</p>
+            <p>“Se a Daniela preparasse um rascunho para a equipa rever, o que seria mais útil? Quem teria de validar?”</p>
+            <p>“Podemos marcar meia hora com o Pedro para vos mostrar um exemplo com dados fictícios? Quem devia participar?”</p>
+          </details>
+        </div>
+        <div class="utilities">
+          <a class="btn outline" id="detailDemo" target="_blank" rel="noopener noreferrer">Demo <svg><use href="#i-abrir"/></svg></a>
+          <a class="btn outline" id="book" target="_blank" rel="noopener noreferrer">Marcar 30 min <svg><use href="#i-abrir"/></svg></a>
+        </div>
+        <p class="hint">Origem do botão · <b id="bookFrom">Joana Pereira</b>. Mantém a origem nas notas do Cal.com e confirma o fuso dos Açores. O email da Joana leva o link dela.</p>
+      </div>
+      <div>
+        <form id="record">
+          <h3>Registar chamada</h3>
+          <fieldset id="fields">
+            <label>Resultado<select id="result" required></select></label>
+            <label>Nome e função<input id="person" maxlength="80" autocomplete="off"></label>
+            <label>Email de contacto<input id="recipient" type="email" maxlength="180" autocomplete="off"></label>
+            <label id="returnRow">Voltar a ligar · hora dos Açores<input id="return" type="datetime-local"></label>
+            <label>Notas para o Pedro<textarea id="notes" rows="3" maxlength="1200" placeholder="Tarefa, programa atual, quem decide e próximo passo"></textarea></label>
+            <p id="consequence" class="hint"></p>
+            <button type="submit" class="btn primary" id="save">Guardar chamada</button>
+          </fieldset>
+        </form>
+        <p role="status" class="msg" id="detailMsg"></p>
+        <button class="btn outline" id="reload" hidden>Recarregar ficha</button>
+        <button class="btn outline" id="prepare"><svg><use href="#i-mail"/></svg>Preparar email</button>
+      </div>
+    </div>
+    <section id="editor" hidden>
+      <div class="editorTop"><h3>Email de seguimento</h3><button class="text" id="hideEditor">Fechar rascunho</button></div>
+      <p class="hint">Usa este texto quando te pedirem um email. A ficha não envia mensagens.</p>
+      <p id="to"></p>
+      <label>Assunto<input type="text" id="subject" maxlength="200"></label>
+      <label>Mensagem<textarea id="draft" rows="10"></textarea></label>
+      <div class="controls">
+        <button class="btn primary" id="copy"><svg><use href="#i-copiar"/></svg>Copiar mensagem</button>
+        <button class="btn outline" id="copySubject">Copiar assunto</button>
+        <a class="btn outline" href="https://webmail.amen.pt/" target="_blank" rel="noopener noreferrer">Webmail <svg><use href="#i-abrir"/></svg></a>
+      </div>
+      <p id="copied" class="msg" role="status"></p>
+      <div id="trialRow">
+        <button class="btn outline" id="trial">Incluir teste individual</button>
+        <p id="trialMsg" class="hint" role="status"></p>
+      </div>
+    </section>
+    <details id="history"><summary>Histórico de contactos</summary><div id="records"></div></details>
+  </div>
+</dialog>
+</body>
+</html>
