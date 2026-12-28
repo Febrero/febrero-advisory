@@ -32,8 +32,11 @@ header{border-bottom:1px solid var(--line);background:rgba(11,10,16,.91);positio
 .top,.marca,.botoes,.btn,.cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .top{min-height:64px;padding-block:8px}
 .marca{color:var(--ink);text-decoration:none;margin-right:auto}
-.marca b{font:italic 400 26px/1 var(--serif);letter-spacing:-.01em}
-.marca span{font-size:12px;color:var(--muted);letter-spacing:.04em}
+.marca img{width:146px;height:auto;display:block}
+.marca span{font-size:14px;color:var(--body);border-left:1px solid var(--line);padding-left:12px;margin-left:2px}
+.recursos{gap:8px;margin-top:12px}
+.recursos .btn{min-height:38px}
+.recursos svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round}
 .btn{
   display:inline-flex;justify-content:center;gap:8px;padding:8px 14px;border-radius:999px;border:1px solid #493c56;
   background:rgba(210,190,244,.05);color:#e7def2;cursor:pointer;text-decoration:none;text-align:center;line-height:1.5;
@@ -118,6 +121,8 @@ fieldset a{margin-bottom:8px}
 @media(max-width:640px){
   .top{gap:6px}
   .marca span{display:none}
+  .marca img{width:122px}
+  .recursos .btn{flex:auto;min-height:42px}
   .top .btn{padding:7px 10px}
   .top:has(#financas:not([hidden])) .marca{flex-basis:100%}
   .tiles{gap:8px}

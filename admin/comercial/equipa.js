@@ -1,4 +1,4 @@
-import {ligarDaniela} from './daniela.js?v=1';
+import {ligarDaniela} from './daniela.js?v=giga1';
 import {ligarChamada} from './telefonar.js?v=3';
 import {estados,bloqueada,idValido,numero,pesquisar,ordenar} from './acores/empresas.js?v=1';
 

@@ -30,9 +30,8 @@ svg:not(.island,.symbols){width:18px;height:18px;flex-shrink:0;stroke:currentCol
 header{border-bottom:1px solid var(--line);background:#100f16}
 .barre,.brand,.actions,.btn,.mast,.links,.zone,.listTop,.sheetBar,.controls,.utilities,.editorTop,#companyLinks{display:flex;align-items:center}
 .barre{min-height:68px;gap:18px;padding:10px 0}
-.brand{text-decoration:none;color:var(--ink);font-weight:700;font-size:21px}
-.brand img{margin-right:9px}
-.brand span{margin-left:4px;font-weight:400;color:var(--accent)}
+.brand{text-decoration:none;min-width:0}
+.brand img{width:146px;max-width:100%;height:auto;display:block}
 .division{font-size:14px;color:var(--grey);border-left:1px solid #474353;padding-left:17px}
 .actions{margin-left:auto;gap:4px}
 .btn{justify-content:center;gap:8px;font-size:14px;line-height:1.25;font-weight:600;min-height:43px;padding:10px 14px;border:1px solid transparent;border-radius:10px;text-decoration:none;transition:background .15s,color .15s,border .15s}
@@ -153,9 +152,9 @@ summary::marker{font-size:11px}
 }
 @media(max-width:710px){
   .barre{gap:10px;min-height:60px}
-  .brand{font-size:18px}
+  .brand img{width:122px}
   .division{font-size:13px;padding-left:10px}
-  .actions{gap:0}
+  .actions{gap:0;flex-shrink:0}
   .actions .btn{font-size:13px;padding:6px}
   #sign{grid-template-columns:minmax(0,1fr);margin:22px auto 44px;max-width:480px}
   .access{padding:24px}
@@ -197,5 +196,6 @@ summary::marker{font-size:11px}
   .controls .btn{flex:auto}
   #editor .controls .primary{flex-basis:100%}
 }
-@media(max-width:425px){body:has(#dashboard:not([hidden])) .division{display:none}.access{padding:20px}.visualText{padding:20px}.filters select{font-size:13px}.open strong{font-size:16px}}
-@media(max-width:355px){.brand img{width:20px;margin-right:5px}.actions .btn{padding:5px}.links .btn{font-size:12px}.metric{padding:9px}.open .state{max-width:87px}.visual p{max-width:145px}.access .primary{font-size:14px}.sheetBody{padding-inline:13px}}
+@media(max-width:470px){body:has(#dashboard:not([hidden])) .division{display:none}}
+@media(max-width:425px){.access{padding:20px}.visualText{padding:20px}.filters select{font-size:13px}.open strong{font-size:16px}}
+@media(max-width:355px){.barre{flex-wrap:wrap}.actions .btn{padding:5px}.links .btn{font-size:12px}.metric{padding:9px}.open .state{max-width:87px}.visual p{max-width:145px}.access .primary{font-size:14px}.sheetBody{padding-inline:13px}}

@@ -1,8 +1,10 @@
 // O servidor resolve o utilizador em cada pedido. O fragmento apenas escolhe a sessão local.
-import {ligarDaniela} from './daniela.js?v=1';
-import {ligarEquipa} from './equipa.js?v=4';
+import {ligarDaniela} from './daniela.js?v=giga1';
+import {ligarEquipa} from './equipa.js?v=giga1';
 import {ligarChamada} from './telefonar.js?v=3';
 const API = "https://lisboa-concierge-production.up.railway.app/api/comercial";
+const LINK_LUIS = "https://www.gigacorp.pt/marcar/luis/";
+const LINK_PEDRO = "https://febreroai.com/marcar/pedro/";
 const $ = id => document.getElementById(id);
 const HORARIO = "Europe/Lisbon";
 const ESTADOS = { marcada:"Marcada", realizada:"Realizada", faltou:"Faltou", reagendar:"A reagendar", recusou:"Sem interesse", cancelada:"Cancelada" };
@@ -77,6 +79,7 @@ function sair(aviso = "") {
   daniela.limpar();
   equipa.limpar();
   const anterior = token;
+  mensagem("aviso-recursos");
   dados = atual = acesso = null;
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
   for (const id of ["painel","atualizar","sair","financas","agenda"]) $(id).hidden = true;
@@ -105,7 +108,9 @@ async function api(caminho, body) {
       body:body ? JSON.stringify(body) : undefined, signal:AbortSignal.timeout(caminho.endsWith('/emails') && body ? 90000 : caminho.endsWith('/voz') ? 45000 : 20000)
     });
   } catch { throw Error("Não foi possível contactar o servidor. Verifica a ligação e tenta novamente."); }
-  const j = await r.json().catch(() => null);
+  const j = caminho === "/guiao" && r.ok && r.headers.get("content-type")?.startsWith("application/pdf")
+    ? await r.blob()
+    : await r.json().catch(() => null);
   if (pedido !== geracao) throw Error("Sessão encerrada.");
   if (autenticado && r.status === 401) {
     sair("A sessão terminou. Pede outro código.");
@@ -156,6 +161,37 @@ addEventListener("storage", ev => {
 });
 addEventListener("pageshow", ev => { if (ev.persisted) location.reload(); });
 $("atualizar").onclick = () => carregar();
+$("guiao-luis").onclick = async () => {
+  const b = $("guiao-luis"), sessao = geracao;
+  if (!dados || !token || b.disabled || $("area-luis").hidden) return;
+  b.disabled = true;
+  mensagem("aviso-recursos","A preparar o guião…");
+  try {
+    const pdf = await api("/guiao");
+    if (sessao !== geracao) return;
+    if (!(pdf instanceof Blob) || !pdf.size) throw Error("O guião está indisponível. Tenta novamente mais tarde.");
+    const url = URL.createObjectURL(pdf), a = el("a");
+    a.href = url;
+    a.download = "Guiao-Luis-Pasadas-GigaCorp-AI.pdf";
+    document.body.append(a);
+    try { a.click(); } finally { a.remove(); setTimeout(() => URL.revokeObjectURL(url),60000); }
+    mensagem("aviso-recursos","Guião em PDF disponível nas transferências.");
+  } catch (e) {
+    if (sessao === geracao) mensagem("aviso-recursos",e.message,true);
+  } finally { b.disabled = false; }
+};
+$("link-luis").onclick = async () => {
+  if (!dados || !token || $("area-luis").hidden) return;
+  try {
+    await navigator.clipboard.writeText(LINK_LUIS);
+    mensagem("aviso-recursos","Link do Luís copiado. A origem acompanha a marcação dos 30 minutos.");
+  } catch { mensagem("aviso-recursos","Copia o link do Luís · " + LINK_LUIS); }
+};
+function linkReuniao() {
+  if (dados.admin) return dados.marcarUrl === LINK_PEDRO ? LINK_PEDRO : "";
+  // Durante a transição, uma resposta anterior da API também usa a nova página do Luís.
+  return [LINK_LUIS, "https://febreroai.com/marcar/luis/"].includes(dados.marcarUrl) ? LINK_LUIS : "";
+}
 async function carregar(confirmacao = "") {
   $("atualizar").disabled = true;
   try {
@@ -372,8 +408,10 @@ function detalhe(x) {
   $("email-empresa").onclick = () => {
     if (!aGuardar && atual?.id === x.id && !$("email-empresa").hidden) daniela.ficha(x);
   };
-  $("marcar").hidden = !linkSeguro(dados.marcarUrl);
-  $("marcar").href = linkSeguro(dados.marcarUrl);
+  const destino = linkReuniao();
+  $("marcar").hidden = !destino;
+  if (destino) $("marcar").href = destino;
+  else $("marcar").removeAttribute("href");
   if ($("origem-30")) $("origem-30").textContent = dados.admin ? "Origem · Pedro Febrero" : "Origem · Luís Pasadas. Mantém a origem nas notas do Cal.com.";
   $("situacao").value = x.estado;
   $("nota").value = x.nota || "";
@@ -393,7 +431,7 @@ function detalhe(x) {
   if ($("copiar-30")) {
     $("copiar-30").hidden = $("marcar").hidden;
     $("copiar-30").onclick = async () => {
-      const link = linkSeguro(dados.marcarUrl);
+      const link = linkReuniao();
       if (!link || fixo) return;
       const nome = dados.admin ? "Pedro Febrero" : "Luís Pasadas";
       try {

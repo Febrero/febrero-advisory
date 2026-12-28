@@ -1,5 +1,5 @@
 // O utilizador é validado no servidor. O fragmento só escolhe a sessão deste navegador.
-import {ligarDaniela} from '../daniela.js?v=1';
+import {ligarDaniela} from '../daniela.js?v=giga1';
 import {ligarChamada} from '../telefonar.js?v=3';
 import {estados as states,bloqueada as blocked,normalizar as semAcentos,numero,pesquisar,ordenar,idValido} from './empresas.js?v=1';
 const API='https://lisboa-concierge-production.up.railway.app/api/comercial/acores';
@@ -38,7 +38,20 @@ const filters={
 };
 let token='', user=null, active=null, telId=null, view='all', timer, revision=0;
 let loading=false, saving=false, testing=false, stale=false, dirty=false, edited=false, trial=null;
-let sig='Joana Pereira', demo='', booking='';
+let sig='Joana Pereira';
+const demo='https://www.gigacorp.pt/demo/empresa/';
+const booking='https://www.gigacorp.pt/marcar/joana/';
+const teste='https://www.gigacorp.pt/analise/';
+const marcarPedro='https://febreroai.com/marcar/pedro/';
+// Só os dois endereços oficiais do mesmo teste podem levar o código para o modelo.
+function linksTeste(result){
+ const codigo=typeof result.url==='string'&&result.url.match(/\?c=([\w-]{3,48})$/)?.[1];
+ if(!codigo)return null;
+ const query='?c='+codigo;
+ const aceite=(url,base)=>url===base+query||url===base.replace('www.gigacorp.pt','febreroai.com')+query;
+ if(!aceite(result.url,teste)||!aceite(result.demoUrl,demo))return null;
+ return {individual:teste+query,personalDemo:demo+query};
+}
 const daniela=ligarDaniela({raiz:$('emails-comerciais'),api:request,quando,admin,area:'joana',aoEnviar:aposEnvio});
 const botaoChamada=ligarChamada({api:request,area:'joana',admin});
 let pedida=admin?new URLSearchParams(location.search).get('empresa'):null;
@@ -182,12 +195,9 @@ async function reload(){
   const d=await request('/painel');
   if(!Array.isArray(d.empresas)||!!d.admin!==admin)throw Error('Não foi possível validar a área comercial.');
   user=d;sig=admin?'Joana Pereira':d.nome||'Joana Pereira';
-  demo=link(d.demoUrl,['febreroai.com','www.febreroai.com'])||'https://febreroai.com/demo/empresa/';
-  booking='https://febreroai.com/marcar/joana/';
+  if(admin?d.marcarUrl!==marcarPedro:![booking,'https://febreroai.com/marcar/joana/'].includes(d.marcarUrl))throw Error('É preciso atualizar o painel para validar o link da reunião.');
   $('demo').href=$('detailDemo').href=demo;
-  const expected=admin?'https://febreroai.com/marcar/pedro/':booking;
-  if(d.marcarUrl!==expected)throw Error('É preciso atualizar o painel para validar o link da reunião.');
-  $('book').href=expected;
+  $('book').href=admin?marcarPedro:booking;
   $('bookFrom').textContent=admin?'Pedro Febrero':'Joana Pereira';
   $('loading').hidden=$('sign').hidden=true;$('dashboard').hidden=$('actions').hidden=false;
   $('identity').textContent=admin?'Pedro · Equipa de '+sig:sig+' · Construção';
@@ -220,7 +230,7 @@ $('guide').onclick=async()=>{
   const file=await request('/guiao');
   if(!(file instanceof Blob)||!file.size)throw Error('O guião não está disponível. Tenta novamente mais tarde.');
   const url=URL.createObjectURL(file),a=node('a');
-  a.href=url;a.download='Guiao-comercial-Acores.pdf';
+  a.href=url;a.download='Guiao-Joana-Pereira-GigaCorp-AI.pdf';
   document.body.append(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
   msg('notice','Guião em PDF disponível nas transferências.')
@@ -321,7 +331,7 @@ function detail(c){
  const specific=semAcentos(c.atividade);
  const role=/arquitet|engenharia|projet/.test(specific)?'os projetos e as medições':
   /distribui|fornecimento|materiais|comercio/.test(specific)?'as cotações e as encomendas':'os orçamentos';
- $('intro').textContent='“Bom dia, fala a Joana Pereira, da Febrero AI. Podia falar com quem acompanha '+role+'? Ajudamos equipas a poupar tempo com os programas que já usam. Tem um minuto?”';
+ $('intro').textContent='“Bom dia, fala a Joana Pereira, da GigaCorp AI. Podia falar com quem acompanha '+role+'? Ajudamos equipas a poupar tempo com os programas que já usam. Tem um minuto?”';
  $('hook').textContent=c.gancho||'No último orçamento, o que demorou mais tempo a preparar?';
  $('help').querySelector('details').open=false;
  $('editor').hidden=true;$('reload').hidden=true;$('fields').disabled=false;
@@ -423,14 +433,14 @@ $('prepare').onclick=()=>{
   return msg('detailMsg','Este teste é exclusivo de '+active.email+'. Guarda a nova morada e volta a abrir a ficha.',true)
  }
  if(!$('subject').value&&!$('draft').value){
-  $('subject').value='Demonstração de IA para a construção · '+active.empresa;
+  $('subject').value='Demonstração da GigaCorp AI · '+active.empresa;
   $('draft').value=[
    'Olá,',
-   'Como combinado por telefone, envio a demonstração da Febrero AI para a construção.',
+   'Como combinado por telefone, envio a demonstração da GigaCorp AI para a construção.',
    'Com uma obra fictícia, podem ver como a Daniela pode ajudar a '+example(active)+'. A equipa mantém a decisão final.',
    'Demonstração\n'+demo,
    'Que parte deste processo vos ocupa mais tempo? Podemos explorar esse exemplo em 30 minutos com o Pedro Febrero. Podem escolher uma hora aqui\n'+booking,
-   'Cumprimentos,\n'+sig+'\nFebrero AI\njoana@gigacorp.pt'
+   'Cumprimentos,\n'+sig+'\nGigaCorp AI\njoana@gigacorp.pt'
   ].join('\n\n')
  }
  $('to').textContent='Destinatário · '+($('recipient').value.trim()||'por confirmar');
@@ -455,9 +465,9 @@ $('trial').onclick=async()=>{
  testing=true;$('trial').disabled=$('fields').disabled=true;msg('trialMsg','A criar o acesso individual…');
  try{
   const result=await request('/teste',{id:c.id,versao:c.versao});
-  const hosts=['febreroai.com','www.febreroai.com'];
-  const individual=link(result.url,hosts),personalDemo=link(result.demoUrl,hosts);
-  if(!individual||!personalDemo)throw Error('Não consegui confirmar o endereço do teste. Confirma com o Pedro antes de voltar a tentar.');
+  const urls=linksTeste(result);
+  if(!urls)throw Error('Não consegui confirmar o endereço do teste. Confirma com o Pedro antes de voltar a tentar.');
+  const {individual,personalDemo}=urls;
   trial=individual;
   const body=$('draft').value;
   const block=(body.includes(demo)?'':'Demonstração\n'+personalDemo+'\n\n')+'Teste individual para '+c.empresa+'\n'+individual;

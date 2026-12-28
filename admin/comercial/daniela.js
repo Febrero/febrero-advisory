@@ -29,7 +29,7 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar}) {
   const caixa=joana?'joana@gigacorp.pt':'pasadas@gigacorp.pt';
   const nome=joana?'Joana Pereira':'Luís Pasadas';
   const avisoAcesso=admin?'A tua aprovação envia o email pela conta indicada.':'O Pedro acompanha os rascunhos e os envios.';
-  const pedidoBase='Prepara um email com a demo e o link para marcar 30 minutos com o Pedro.';
+  const pedidoBase='Prepara um email com a demo da GigaCorp AI e o link para marcar 30 minutos com o Pedro.';
   const exemplo='Indica o nome da empresa e o que queres incluir no email';
   const bloco=elem('section','','dm-bloco');
   bloco.setAttribute('aria-label','Email com a Daniela · '+nome);
@@ -111,7 +111,7 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar}) {
     const empresas=d.empresas||d.chamadas;
     if(Array.isArray(empresas)){
       const elegivel=empresas.find(c=>c.empresa&&c.empresa.length<=36&&c.email&&!c.bloqueada&&!['recusou','cancelada'].includes(c.estado));
-      entrada.placeholder=elegivel?'Envia um email a '+elegivel.empresa+' com a demo e o link de reunião de 30 min':exemplo;
+      entrada.placeholder=elegivel?'Envia um email a '+elegivel.empresa+' com a demo da GigaCorp AI e o link de reunião de 30 min':exemplo;
     }
     if(ocupado)return;
     const geracao=sessao;
@@ -157,12 +157,12 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar}) {
     const intro=elem('div','','dm-intro');
     intro.append(elem('h2',c?.empresa||'Pedir email à Daniela'));
     if(c)intro.append(elem('p',c.email,'dm-ajuda'));
-    const pedido=campo('O que queres dizer?',original||(!c?'':teste?'Prepara um email com a demo, o teste individual e o link de reunião de 30 minutos.':pedidoBase),1200,3);
+    const pedido=campo('O que queres dizer?',original||(!c?'':teste?'Prepara um email com a demo da GigaCorp AI, o teste individual e o link de reunião de 30 minutos.':pedidoBase),1200,3);
     pedido.input.placeholder=entrada.placeholder;
     pedido.input.oninput=()=>{alterado=true};
     const atalhos=elem('div','','dm-opcoes');
     if(c) {
-      for(const [rotulo,texto] of [['Demo e reunião',pedidoBase],['Só a demo','Envia um email com a demonstração.'],['Só reunião','Envia um email com o link para marcar uma reunião de 30 minutos com o Pedro.']]){
+      for(const [rotulo,texto] of [['Demo e reunião',pedidoBase],['Só a demo','Envia um email com a demonstração da GigaCorp AI.'],['Só reunião','Envia um email com o link para marcar uma reunião de 30 minutos com o Pedro.']]){
         atalhos.append(botao(rotulo,()=>{pedido.input.value=texto;alterado=true;pedido.input.focus()},'dm-pequeno'));
       }
       if(joana)atalhos.append(botao('Com teste individual',()=>{
