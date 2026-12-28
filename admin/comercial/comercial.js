@@ -1,4 +1,6 @@
 // O servidor resolve o utilizador em cada pedido. O fragmento apenas escolhe a sessão local.
+import {ligarDaniela} from './daniela.js?v=1';
+import {ligarEquipa} from './equipa.js?v=1';
 const API = "https://lisboa-concierge-production.up.railway.app/api/comercial";
 const $ = id => document.getElementById(id);
 const HORARIO = "Europe/Lisbon";
@@ -10,6 +12,8 @@ let token = "", dados, atual, acesso, pagina = 0, validade, geracao = 0, aGuarda
 const instante = s => new Date(s).getTime();
 const data = new Intl.DateTimeFormat("pt-PT", { timeZone:HORARIO, day:"2-digit", month:"short", year:"numeric" });
 const hora = new Intl.DateTimeFormat("pt-PT", { timeZone:HORARIO, hour:"2-digit", minute:"2-digit", hourCycle:"h23" });
+const equipa=ligarEquipa({api,quando});
+const daniela=ligarDaniela({raiz:$('emails-comerciais'),api,quando,admin:modoPedro,area:'luis'});
 function quando(s) {
   return s && Number.isFinite(instante(s)) ? data.format(new Date(s)) + " · " + hora.format(new Date(s)) : "Por definir";
 }
@@ -67,6 +71,8 @@ function login(aviso = "") {
 }
 function sair(aviso = "") {
   geracao++;
+  daniela.limpar();
+  equipa.limpar();
   const anterior = token;
   dados = atual = acesso = null;
   document.querySelectorAll("dialog[open]").forEach(d => d.close());
@@ -93,7 +99,7 @@ async function api(caminho, body) {
     r = await fetch(API + caminho, {
       method:body ? "POST" : "GET", credentials:"omit", cache:"no-store", redirect:"error",
       headers:{ ...(autenticado ? { authorization:"Bearer " + token } : {}), ...(body ? {"content-type":"application/json"} : {}) },
-      body:body ? JSON.stringify(body) : undefined, signal:AbortSignal.timeout(20000)
+      body:body ? JSON.stringify(body) : undefined, signal:AbortSignal.timeout(caminho.endsWith('/emails') && body ? 90000 : 20000)
     });
   } catch { throw Error("Não foi possível contactar o servidor. Verifica a ligação e tenta novamente."); }
   const j = await r.json().catch(() => null);
@@ -161,8 +167,10 @@ async function carregar(confirmacao = "") {
     $("orcamento").textContent = Number.isFinite(p.saldo) ? "Daniela · " + p.saldo.toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2}) + " USD disponíveis hoje de 5,00 USD" : "";
     $("sinc").textContent = "Atualizado às " + hora.format(new Date()) + " · Lisboa";
     mensagem("estado", [confirmacao, p.ativo === false ? "Ativação pendente no Telegram. Até lá, o Pedro continua responsável pelas chamadas de 15 minutos." : ""].filter(Boolean).join(" "));
+    daniela.sincronizar(p);
     metricas();
     lista();
+    if (p.admin) equipa.sincronizar(p);
     return true;
   } catch (e) {
     if (!token) return false;
@@ -339,6 +347,10 @@ function detalhe(x) {
   if (x.telefone) contacto(x.telefone,"tel:" + x.telefone.replace(/[^+0-9]/g,""));
   if (x.email) contacto(x.email,"mailto:" + encodeURIComponent(x.email).replace("%40","@"));
   if (linkSeguro(x.meet)) contacto("Abrir reunião ↗",linkSeguro(x.meet));
+  $("email-empresa").hidden = !x.email || ["cancelada","recusou"].includes(x.estado);
+  $("email-empresa").onclick = () => {
+    if (!aGuardar && atual?.id === x.id && !$("email-empresa").hidden) daniela.ficha(x);
+  };
   $("marcar").hidden = !linkSeguro(dados.marcarUrl);
   $("marcar").href = linkSeguro(dados.marcarUrl);
   if ($("origem-30")) $("origem-30").textContent = dados.admin ? "Origem · Pedro Febrero" : "Origem · Luís Pasadas. Mantém a origem nas notas do Cal.com.";

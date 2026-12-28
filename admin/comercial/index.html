@@ -10,7 +10,9 @@
 <title>Comercial · Febrero AI</title>
 <link rel="icon" href="../../favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="comercial.css">
-<script src="comercial.js?v=origem30-2" type="module"></script>
+<link rel="stylesheet" href="daniela.css?v=1">
+<link rel="stylesheet" href="equipa.css?v=1">
+<script src="comercial.js?v=daniela1" type="module"></script>
 </head>
 <body>
 <header><div class="wrap top">
@@ -40,11 +42,13 @@
     <p class="ajuda"><a href="./acores/">Equipa dos Açores →</a></p>
   </section>
   <section id="painel" hidden>
+    <div id="equipa" hidden></div>
     <div class="cab">
       <div><h1>Desempenho comercial</h1><p id="pessoa" class="sub"></p><p id="orcamento" class="sub"></p></div>
       <span class="sub" id="sinc"></span>
     </div>
     <p id="estado" class="msg" role="status"></p>
+    <div id="emails-comerciais"></div>
     <div class="tiles" id="indicadores"></div>
     <section class="cartao metas" aria-labelledby="tit-metas">
       <div><h2 id="tit-metas">Objetivos do piloto</h2><p class="sub">Total atual face à meta dos 9 dias</p></div>
@@ -92,6 +96,7 @@
   <div class="cab"><h2 id="empresa"></h2><button class="btn peq fechar">Fechar</button></div>
   <p id="quando" class="sub"></p>
   <div class="botoes" id="contactos"></div>
+  <button class="dm-btn dm-empresa" type="button" id="email-empresa" hidden>Pedir email à Daniela</button>
   <div class="botoes opcoes" aria-label="Ação">
     <button class="btn peq" id="ver-registo">Registar</button>
     <button class="btn peq" id="ver-hora">Reagendar</button>

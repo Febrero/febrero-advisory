@@ -10,7 +10,8 @@
 <title>Açores · Área comercial · Febrero AI</title>
 <link rel="icon" href="/favicon-32.png">
 <link rel="stylesheet" href="./acores.css">
-<script type="module" src="./acores.js?v=origem-2"></script>
+<link rel="stylesheet" href="../daniela.css?v=1">
+<script type="module" src="./acores.js?v=daniela1"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
@@ -90,6 +91,7 @@
         <button type="button" class="btn outline" id="copyBooking"><svg><use href="#i-copiar"/></svg>Copiar link da Joana · 30 min</button>
       </nav>
     </div>
+    <div id="emails-comerciais"></div>
     <div id="summary" aria-label="Filtrar por tarefa" role="group"></div>
     <div class="filters">
       <label class="search"><svg><use href="#i-lupa"/></svg><input type="search" id="query" placeholder="Empresa, atividade, telefone…" aria-label="Pesquisar empresas"></label>
@@ -143,12 +145,12 @@
         </form>
         <p role="status" class="msg" id="detailMsg"></p>
         <button class="btn outline" id="reload" hidden>Recarregar ficha</button>
-        <button class="btn outline" id="prepare"><svg><use href="#i-mail"/></svg>Preparar email</button>
+        <button class="btn outline" id="prepare"><svg><use href="#i-mail"/></svg>Modelo manual e teste individual</button>
       </div>
     </div>
     <section id="editor" hidden>
       <div class="editorTop"><h3>Email de seguimento</h3><button class="text" id="hideEditor">Fechar rascunho</button></div>
-      <p class="hint">Usa este texto quando te pedirem um email. A ficha não envia mensagens.</p>
+      <p class="hint">Este modelo é para copiar. Para enviar pela Daniela, usa «Pedir email à Daniela» no topo da ficha.</p>
       <p id="to"></p>
       <label>Assunto<input type="text" id="subject" maxlength="200"></label>
       <label>Mensagem<textarea id="draft" rows="10"></textarea></label>

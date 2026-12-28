@@ -1,4 +1,5 @@
 // O utilizador é validado no servidor. O fragmento só escolhe a sessão deste navegador.
+import {ligarDaniela} from '../daniela.js?v=1';
 const API='https://lisboa-concierge-production.up.railway.app/api/comercial/acores';
 const SESSAO='febrero.comercial.acores';
 const admin=location.hash==='#pedro';
@@ -39,6 +40,19 @@ const filters={
 let token='', user=null, active=null, telId=null, view='all', timer, revision=0;
 let loading=false, saving=false, testing=false, stale=false, dirty=false, edited=false, trial=null;
 let sig='Joana Pereira', demo='', booking='';
+const daniela=ligarDaniela({raiz:$('emails-comerciais'),api:request,quando,admin,area:'joana',aoEnviar:aposEnvio});
+async function aposEnvio(e){
+ if(!await reload())throw Error('Atualização indisponível.');
+ if(!active||!$('sheet').open||active.id!==e.empresaId)return;
+ const c=user.empresas.find(v=>v.id===e.empresaId);
+ if(!c||dirty||edited){
+  lockRecord();
+  msg('detailMsg','Email enviado. Recarrega a ficha para veres o registo antes de continuares.',true);
+  return
+ }
+ detail(c);
+ msg('detailMsg','Email enviado e registado no histórico.');
+}
 function node(tag,text='',style=''){
  const e=document.createElement(tag);e.textContent=text;if(style)e.className=style;return e
 }
@@ -89,6 +103,7 @@ function showLogin(info=''){
 }
 function endSession(info=''){
  revision++;
+ daniela.limpar();
  clearTimeout(timer);
  if(admin){
   try{if(localStorage.getItem('fin_token')===token)localStorage.removeItem('fin_token')}catch{}
@@ -111,7 +126,7 @@ async function request(path,data){
   response=await fetch(API+path,{
    method:data?'POST':'GET',cache:'no-store',credentials:'omit',redirect:'error',
    headers:{...(auth?{authorization:'Bearer '+token}:{}),...(data?{'content-type':'application/json'}:{})},
-   body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(20000)
+   body:data?JSON.stringify(data):undefined,signal:AbortSignal.timeout(path==='/emails'&&data?90000:20000)
   });
   body=path==='/guiao'&&response.ok&&response.headers.get('content-type')?.startsWith('application/pdf')
    ? await response.blob()
@@ -170,6 +185,7 @@ async function reload(){
   $('loading').hidden=$('sign').hidden=true;$('dashboard').hidden=$('actions').hidden=false;
   $('identity').textContent=admin?'Pedro · Equipa de '+sig:sig+' · Construção';
   $('back').hidden=!admin;msg('notice');
+  daniela.sincronizar(d);
   const previous=$('where').value;
   const places=[...new Set(d.empresas.map(c=>c.localidade).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));
   $('where').replaceChildren(statusOption('','Todas as localidades'),...places.map(t=>statusOption(t,t)));
@@ -275,6 +291,18 @@ function detail(c){
  $('blocked').hidden=!blocked(c);
  if(!blocked(c)){
   $('companyLinks').append(phone(c));
+  const pedir=node('button','Pedir email à Daniela','dm-btn dm-empresa');
+  pedir.type='button';pedir.prepend(icon('mail'));
+  pedir.onclick=()=>{
+   if(active?.id!==c.id||stale||saving||testing||blocked(c))return;
+   if(!c.email||$('recipient').value.trim().toLowerCase()!==c.email.toLowerCase()||$('result').value==='recusou'){
+    msg('detailMsg','Confirma o email e guarda a ficha antes de pedir o rascunho.',true);
+    $('recipient').focus();return
+   }
+   if(dirty){msg('detailMsg','Guarda primeiro a chamada para manteres as alterações à ficha.',true);$('save').focus();return}
+   daniela.ficha(c,{teste:!!trial})
+  };
+  $('companyLinks').append(pedir);
   if(link(c.site))$('companyLinks').append(connectTo('Site',link(c.site)));
   if(link(c.fonte)&&link(c.fonte)!==link(c.site))$('companyLinks').append(connectTo('Fonte',link(c.fonte)))
  }
@@ -426,7 +454,7 @@ $('trial').onclick=async()=>{
   edited=true;
   if(Number.isInteger(result.versao))c.versao=result.versao;
   $('trial').hidden=true;
-  msg('trialMsg','Acesso individual incluído no texto. Partilha apenas com '+c.email+'.'+(quando(result.expira)?' Válido até '+quando(result.expira)+' nos Açores.':''));
+  msg('trialMsg','Acesso incluído no modelo. Para enviar pela Daniela, pede um email com o teste individual. Partilha apenas com '+c.email+'.'+(quando(result.expira)?' Válido até '+quando(result.expira)+' nos Açores.':''));
   msg('copied','Revê a mensagem antes de a copiar.')
  }catch(err){
   if(err.status===409||err.status===403){lockRecord();msg('detailMsg',err.message,true)}
