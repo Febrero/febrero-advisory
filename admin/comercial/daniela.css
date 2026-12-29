@@ -100,7 +100,12 @@
 .dm-carta dt{color:var(--dm-muted)}
 .dm-carta dd{margin:0;user-select:text}
 .dm-texto{white-space:pre-wrap;line-height:1.56;font-size:15px;user-select:text;color:#e2ddeb}
-.dm-rever{margin:0}
+.dm-editar{margin-top:14px}
+.dm-alternativa summary{cursor:pointer;font-size:14px;color:var(--accent);font-weight:500;padding:6px 0}
+.dm-dialogo input[readonly]{color:var(--dm-muted)}
+.dm-dialogo textarea{display:block;resize:vertical}
+.dm-dialogo :is(textarea,input):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dm-rever{margin:8px 0 0}
 .dm-acoes .dm-btn{flex:auto}
 @container(max-width:540px){
   .dm-bloco .dm-linha{grid-template-columns:minmax(0,1fr)}
@@ -115,6 +120,7 @@
   .dm-barra{padding:13px 15px}
   .dm-conteudo{padding:18px 15px calc(28px + env(safe-area-inset-bottom))}
   .dm-carta{padding:14px}
+  .dm-editar .dm-btn{flex:auto}
   .dm-rever{grid-template-columns:minmax(0,1fr)}
   .dm-item{flex-wrap:wrap}
   .dm-pequeno{padding:8px 10px;min-height:40px}

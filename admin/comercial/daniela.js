@@ -16,7 +16,7 @@ const botao=(texto,fn,classe='')=>{
 function campo(rotulo,valor,max,linhas=0) {
   const label=elem('label',rotulo), input=document.createElement(linhas?'textarea':'input');
   if(linhas)input.rows=linhas;
-  input.autocomplete='off';input.spellcheck=true;input.maxLength=max;input.value=valor;
+  input.autocomplete='off';input.spellcheck=true;if(max)input.maxLength=max;input.value=valor;
   label.append(input);
   return {label,input};
 }
@@ -28,6 +28,24 @@ const badge=e=>{
 };
 const validar=(e,caixa)=>e && norm(e.de)===norm(caixa) && typeof e.id==='string' && e.id &&
   Number.isSafeInteger(e.versao) && estados.has(e.estado) && [e.para,e.assunto,e.texto].every(x=>typeof x==='string');
+
+// A edição direta nunca passa pelo redator. Aceita também o formato do Telegram.
+const temRotulo=s=>/^(?:assunto|texto|substituir)[ \t]*:/i.test(s.trimStart());
+export function edicaoDireta(e,assunto,texto) {
+  assunto=assunto.trim();
+  texto=texto.replace(/\r\n?/g,'\n').trim();
+  const cabecalho=texto.match(/^assunto[ \t]*:([^\n]*)(?:\n([\s\S]*))?$/i);
+  if(cabecalho){
+    assunto=cabecalho[1].trim();
+    texto=cabecalho[2]?.trim()||e.texto;
+  }
+  texto=texto.replace(/^(?:texto|substituir)[ \t]*:\s*/i,'').trim();
+  if(!assunto||/[\r\n]/.test(assunto)||assunto.length>180)throw Error('Indica um assunto com até 180 caracteres numa só linha.');
+  if(e.resposta&&assunto!==e.assunto)throw Error('Mantém o assunto da conversa original. Cola apenas a mensagem.');
+  if(!texto)throw Error('Escreve ou cola a mensagem antes de guardar.');
+  if(texto.length>2450)throw Error('Encurta a mensagem. O limite é de 2450 caracteres com a assinatura.');
+  return {acao:'editar',assunto,texto};
+}
 
 export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
   const joana=area==='joana';
@@ -211,16 +229,28 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
     const botoes=elem('div','','dm-opcoes dm-acoes');
     pagina.replaceChildren(topo,elem('h2',e.empresa||e.para),linha,caixaEmail);
     if(e.estado==='pendente'){
-      const instrucao=campo('Pedir uma alteração à Daniela','',1200,2);
+      const diretas=elem('div','','dm-opcoes dm-editar');
+      diretas.append(botao('✏️ Editar texto',()=>{if(podeSair())edicao(e)},'dm-principal'),
+        botao('Colar novo texto',()=>{if(podeSair())edicao(e,'')}));
+      enderecos.after(diretas);
+      const instrucao=campo('O que queres que a Daniela mude?','',null,2);
       instrucao.input.placeholder='Encurta a mensagem e trata o cliente por Engenheiro.';
-      instrucao.input.oninput=()=>{alterado=!!instrucao.input.value.trim()};
       const rever=botao('Reescrever',()=>{
         const texto=instrucao.input.value.trim();
         if(!texto){instrucao.input.focus();return}
+        if(temRotulo(texto)){edicao(e,texto);return}
+        if(texto.length>1200){mensagem('Usa até 1200 caracteres para pedir uma alteração à Daniela.',true);return}
         executar({acao:'rever',instrucao:texto},null,e)
       });
+      instrucao.input.oninput=()=>{
+        alterado=!!instrucao.input.value.trim();
+        rever.textContent=temRotulo(instrucao.input.value)?'Abrir no editor':'Reescrever';
+      };
       const mudanca=elem('div','','dm-rever');
       mudanca.append(instrucao.label,rever);
+      const alternativa=elem('details','','dm-alternativa');
+      alternativa.append(elem('summary','Pedir à Daniela para reescrever'),mudanca);
+      pagina.append(alternativa);
       const origem=elem('select','','dm-btn');
       if(e.exigePedido){
         const label=elem('label','Confirmo que pediram este email para '+e.para,'dm-ajuda');
@@ -230,17 +260,16 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
         label.append(origem);pagina.append(label)
       }
       const enviar=botao('✅ Enviar',()=>{
-        if(alterado){mensagem('Aplica ou apaga o pedido de alteração antes de aprovar.',true);instrucao.input.focus();return}
+        if(alterado){alternativa.open=true;mensagem('Aplica ou apaga o pedido de alteração antes de aprovar.',true);instrucao.input.focus();return}
         if(e.exigePedido&&!origem.value){mensagem('Confirma a origem do pedido. Se não pediram este email, escolhe Ignorar.',true);origem.focus();return}
         const atestado=e.exigePedido?{origem:origem.value,confirmado:true,para:e.para}:undefined;
         if(confirm('Enviar agora de '+e.de+' para '+e.para+'?\n\n'+e.assunto+'\n\nEsta aprovação envia diretamente o email.'))executar({acao:'enviar',atestado},null,e);
       },'dm-enviar');
-      const editar=botao('✏️ Editar',()=>{if(podeSair())edicao(e)});
       const ignorar=botao('🚫 Ignorar',()=>{
         if(confirm('Ignorar o rascunho para '+e.para+'? O email fica no histórico e não será enviado.'))executar({acao:'ignorar'},null,e)
       },'dm-ignorar');
-      botoes.append(enviar,editar,ignorar);
-      pagina.append(mudanca,elem('p','Confirma que a empresa pediu o email e que o endereço está certo. A aprovação envia diretamente, sem segunda validação.','dm-ajuda'));
+      botoes.append(enviar,ignorar);
+      pagina.append(elem('p','Confirma o endereço e o texto final antes de enviar.','dm-ajuda'));
     }else{
       const estado={
         enviado:e.entrega==='aceite'?'O servidor de destino aceitou o email. A pasta de destino é desconhecida.':
@@ -256,19 +285,27 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
     }
     pagina.append(botoes);
   }
-  function edicao(e) {
-    alterado=false;mensagem();
-    const assunto=campo('Assunto',e.assunto,180),texto=campo('Mensagem',e.texto,2450,10);
+  function edicao(e,substituir) {
+    alterado=!!substituir;mensagem();
+    const assinatura=['','', 'Cumprimentos,',nome,...(francisco?['Business Adviser']:[]),'GigaCorp AI',caixa].join('\n');
+    const corpo=e.texto.endsWith(assinatura)?e.texto.slice(0,-assinatura.length):e.texto;
+    // Validar ao guardar para nunca truncar um email colado.
+    const assunto=campo(e.resposta?'Assunto da conversa (fixo)':'Assunto',e.assunto,null);
+    const texto=campo('Mensagem',substituir??corpo,null,9);
+    texto.input.placeholder='Cola aqui a mensagem ou o email completo com «Assunto: …» e «Texto: …».';
     assunto.input.readOnly=!!e.resposta;
     assunto.input.oninput=texto.input.oninput=()=>{alterado=true};
-    const botoes=elem('div','','dm-opcoes');
-    botoes.append(botao('Guardar para revisão',()=>{
-      const a=assunto.input.value.trim(),t=texto.input.value.trim();
-      if(!a||!t||a.length>180||t.length>2450){mensagem('Confirma o assunto e a mensagem. Máximo de 180 e 2450 caracteres, respetivamente.',true);return}
-      executar({acao:'editar',assunto:a,texto:t},null,e)
+    const botoes=elem('div','','dm-opcoes dm-acoes');
+    botoes.append(botao('Guardar alterações',()=>{
+      try{executar(edicaoDireta(e,assunto.input.value,texto.input.value),null,e)}
+      catch(err){mensagem(err.message,true)}
     },'dm-principal'),botao('Cancelar',()=>{if(podeSair())ver(e)}));
-    pagina.replaceChildren(elem('h2','Editar rascunho'),elem('p',e.de+' → '+e.para,'dm-ajuda'),assunto.label,texto.label,botoes);
-    (e.resposta?texto.input:assunto.input).focus()
+    const intro=elem('div','','dm-intro');
+    intro.append(elem('h2',substituir===undefined?'Editar texto':'Colar novo texto'),elem('p',e.de+' → '+e.para,'dm-ajuda'));
+    if(substituir!==undefined)intro.append(elem('p','O novo texto substitui a mensagem. Inclui os links que queres manter.','dm-ajuda'));
+    pagina.replaceChildren(intro,assunto.label,texto.label,elem('p','A assinatura é automática. Depois de guardares, revê o email antes de enviar.','dm-ajuda'),botoes);
+    texto.input.setSelectionRange(0,0);
+    texto.input.focus({preventScroll:true});
   }
   // Uma única escrita por sessão. Um POST que perdeu a resposta nunca é repetido.
   async function executar(body,c=null,anterior=null) {
@@ -282,13 +319,15 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
       if(geracao!==sessao)return;
       const e=r.email;
       if(!r.ok||!validar(e,caixa)||(c&&(c.id!==e.empresaId||norm(c.email)!==norm(e.para)))||
+        (body.acao==='editar'&&(e.estado!=='pendente'||e.versao!==anterior.versao+1||e.resposta!==anterior.resposta))||
         (anterior&&(e.id!==anterior.id||e.empresaId!==anterior.empresaId||norm(e.para)!==norm(anterior.para)||e.versao<anterior.versao))){
         throw Error('A resposta mudou. Confirma o registo no histórico.');
       }
       emails=[e,...emails.filter(x=>x.id!==e.id)];
       if(body.acao==='preparar'&&!c)entrada.value='';
       resumo();ver(e);
-      if(r.aviso)mensagem(r.aviso);
+      if(body.acao==='editar')mensagem(['Alterações guardadas. Revê o email antes de enviar.',r.aviso].filter(Boolean).join(' '));
+      else if(r.aviso)mensagem(r.aviso);
       if(body.acao==='enviar'&&e.estado==='enviado'&&aoEnviar){
         Promise.resolve().then(()=>aoEnviar(e)).catch(()=>{
           if(geracao===sessao&&dialogo.open)mensagem('Email submetido. Atualiza o painel para consultar o registo.',true);
@@ -300,6 +339,11 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
       if(incerto||[403,404,409,410].includes(err.status)||body.acao==='enviar'){
         alterado=false;
         pagina.replaceChildren(botao('Verificar no histórico',()=>listar(),'dm-principal'));
+        if(body.acao==='editar'&&(incerto||err.status===409)){
+          const copia=campo('Copia as tuas alterações antes de abrir o histórico','Assunto: '+body.assunto+'\nTexto: '+body.texto,null,7);
+          copia.input.readOnly=true;
+          pagina.prepend(copia.label);
+        }
         mensagem(incerto
           ?(body.acao==='enviar'?'Não consegui confirmar o envio.':'Não consegui confirmar o resultado.')+' Consulta o histórico antes de repetir.'
           :err.message,true);
