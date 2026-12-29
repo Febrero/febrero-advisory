@@ -9,11 +9,11 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; media-src blob:; img-src 'self'; font-src 'self'; connect-src https://lisboa-concierge-production.up.railway.app; form-action 'none'; base-uri 'none'; object-src 'none'">
 <title>Joana · Área comercial · GigaCorp AI</title>
 <link rel="icon" href="../gigacorp-icon.svg?v=1" type="image/svg+xml">
-<link rel="stylesheet" href="./acores.css?v=pessoas1">
+<link rel="stylesheet" href="./acores.css?v=joana2">
 <link rel="stylesheet" href="../daniela.css?v=origem1">
 <link rel="stylesheet" href="../conversas.css?v=1">
 <link rel="stylesheet" href="../telefonar.css?v=2">
-<script type="module" src="./acores.js?v=origem1"></script>
+<script type="module" src="./acores.js?v=joana2"></script>
 </head>
 <body>
 <svg class="symbols" aria-hidden="true" width="0" height="0"><defs>
@@ -97,6 +97,22 @@
       </nav>
     </div>
     <div id="emails-comerciais"></div>
+    <details id="regras">
+      <summary>Regras da Daniela <span>Carteira da Joana</span></summary>
+      <div class="rg-corpo">
+        <p>Para corrigir só um email, abre <b>Pedir à Daniela para reescrever</b> no rascunho. Podes pedir «Retira o segundo parágrafo» ou «Retira as repetições». A contagem começa depois da saudação. Cada bloco com link conta como um parágrafo. A assinatura fica de fora.</p>
+        <label for="rg-texto">Preferência para os próximos emails da Joana</label>
+        <textarea id="rg-texto" maxlength="320" rows="2" placeholder="Usa frases curtas e um exemplo ligado à necessidade da empresa."></textarea>
+        <div class="rg-acoes">
+          <button type="button" class="btn primary" id="rg-guardar">Guardar regra</button>
+          <button type="button" class="btn outline" id="rg-propor">Propor alteração ao sistema</button>
+        </div>
+        <p>As preferências de escrita ficam ativas de imediato. Alterações ao funcionamento geral seguem para decisão do Pedro e implementação posterior. Deixa dados de clientes fora das regras.</p>
+        <p>Também no Telegram privado da Daniela · <b>/regra</b> seguido do texto, <b>/regras</b>, <b>/esquecer r1</b> ou <b>/melhoria</b>.</p>
+        <div class="rg-acoes"><button type="button" class="btn outline" id="rg-atualizar">Atualizar lista</button><span id="rg-estado" role="status"></span></div>
+        <div id="rg-lista"></div>
+      </div>
+    </details>
     <p class="hint" id="historyRule">As conversas de trabalho com a Daniela ficam no histórico da Joana e do Pedro.</p>
     <div id="historico-daniela"></div>
     <div id="summary" aria-label="Filtrar por tarefa" role="group"></div>
@@ -152,7 +168,7 @@
       <div>
         <form id="record" autocomplete="off">
           <h3 id="contactTitle">Dados da ficha</h3>
-          <p class="hint" id="minimum">Indica a empresa ou o nome da pessoa. Cada contacto precisa de telefone ou email.</p>
+          <p class="hint" id="minimum">Indica a empresa ou o nome da pessoa e pelo menos um telefone ou email para a ficha. Podes adicionar outras pessoas só com o nome.</p>
           <fieldset id="fields">
             <div class="contactGrid">
               <label>Empresa<input id="business" maxlength="120" aria-describedby="minimum" dir="auto"></label>
@@ -169,10 +185,10 @@
               <div class="contactGrid">
               <label>Pessoa de contacto<input id="person" maxlength="120" aria-describedby="minimum" dir="auto"></label>
               <label>Cargo<input id="role" maxlength="120" dir="auto"></label>
-              <label>Telefone<input id="phone" type="tel" inputmode="tel" maxlength="32" aria-describedby="minimum" placeholder="Fixo ou telemóvel"></label>
+              <label>Telefone<input id="phone" type="tel" inputmode="tel" maxlength="32" aria-describedby="minimum destination" placeholder="Se tiver número próprio"></label>
               <label>Email de destino<input id="recipient" type="email" maxlength="254" aria-describedby="minimum destination" autocapitalize="none" spellcheck="false"></label>
               </div>
-              <p class="hint" id="destination">Ao guardar, esta pessoa fica selecionada para chamadas, emails e testes. Os restantes contactos mantêm-se.</p>
+              <p class="hint" id="destination">Sem telefone nem email próprio, a pessoa fica na ficha e mantém-se o contacto principal. Se indicares um dos dois, esta passa a ser a pessoa selecionada.</p>
               <button type="button" id="removePerson" class="text" hidden>Remover esta pessoa</button>
             </div>
             <details id="extras">

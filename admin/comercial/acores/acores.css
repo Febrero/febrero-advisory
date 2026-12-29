@@ -8,6 +8,21 @@ body:has(dialog[open]){overflow:hidden}
 a{color:var(--accent);text-underline-offset:3px}
 button,input,textarea,select{font:inherit;color:inherit}
 button,summary,select{cursor:pointer}
+#regras{margin:14px 0;border-radius:var(--radius);background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+#regras summary{padding:14px 18px;font-weight:600;color:var(--accent)}
+#regras summary span{font-size:.86rem;color:var(--grey);font-weight:400;margin-left:10px}
+#regras .rg-corpo{padding:0 18px 16px}
+#regras p{margin:8px 0 14px;color:var(--grey);font-size:.92rem;max-width:88ch}
+#regras label{display:block;color:var(--ink);font-weight:600}
+#rg-texto{display:block;resize:vertical;width:100%;margin:7px 0 12px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--field);font-size:16px}
+#regras .rg-acoes{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+#regras button{white-space:normal;height:auto;min-height:42px}
+#rg-estado{font-size:.91rem;color:var(--green)}
+#rg-estado[data-erro="sim"]{color:var(--red)}
+#rg-lista article{margin-top:12px;padding:12px 0 0;border-top:1px solid var(--line)}
+#rg-lista article p{color:var(--ink);margin:5px 0}
+#rg-lista small{color:var(--accent)}
+#rg-lista [data-estado="pendente"] small{color:var(--orange)}
 button{border:none;background:none;padding:0}
 button:disabled,fieldset:disabled{opacity:.55;cursor:default}
 a,button,input,textarea,select,summary{-webkit-tap-highlight-color:transparent}

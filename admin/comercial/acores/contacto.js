@@ -111,7 +111,10 @@ function validarPessoa(p){
   const c={};
   if(p.id)c.id=p.id;
   for(const [chave,id] of Object.entries(pessoais))c[chave]=lerCampo(id,p[chave]);
-  if(!c.email&&!c.telefone)invalido('phone','Preenche o telefone ou o email.');
+  if(!c.email&&!c.telefone){
+    if(pessoas.length===1)invalido('phone','A ficha precisa de pelo menos um telefone ou email.');
+    if(!/\p{L}/u.test(c.contacto))invalido('person','Indica o nome da pessoa sem telefone ou email próprio.');
+  }
   if(c.telefone){
     const tel=c.telefone.replace(/[\s().-]/g,'').replace(/^(?:\+|00)351/,'');
     if(!/^[29]\d{8}$/.test(tel))invalido('phone','Usa um número português com 9 algarismos, com ou sem +351.');
@@ -152,8 +155,14 @@ export function lerContacto(){
       return pessoa;
     }catch(e){if(i!==indice)mudar(i);throw e}
   });
-  c.indiceContacto=indice;
-  const principal=c.contactos[indice];
+  // Guardar a pessoa sem promover nem lhe atribuir os dados de outra.
+  const escolhida=c.contactos[indice];
+  c.indiceContacto=escolhida.email||escolhida.telefone?indice:pessoas.indexOf(inicial);
+  const principal=c.contactos[c.indiceContacto];
+  if(!principal?.email&&!principal?.telefone){
+    if(c.contactos.some(p=>p.email||p.telefone))invalido('personIndex','Seleciona uma pessoa com telefone ou email como contacto principal.');
+    invalido('phone','A ficha precisa de pelo menos um telefone ou email.');
+  }
   c.contactoId=principal.id||'';
   for(const chave of Object.keys(pessoais))c[chave]=principal[chave];
   c.site=sitePublico(c.site);

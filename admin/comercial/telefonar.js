@@ -16,7 +16,10 @@ const registos={iniciando:'A iniciar a gravação',ativa:'A gravar',a_parar:'A p
   disponivel:'Gravação guardada',falhou:'Gravação indisponível',incerta:'Gravação por confirmar',nenhum:'Sem gravação'};
 const duracao=n=>n==null?'': ' · '+Math.floor(n/60)+' min '+String(n%60).padStart(2,'0')+' s';
 const textoErro='Não consegui confirmar o estado. Atualiza antes de repetir.';
-export function ligarChamada({api,area,admin}){
+const resumos={disponivel:'Sem análise',pendente:'A aguardar análise',a_analisar:'A preparar as notas',
+  guardado:'Notas guardadas na ficha',rever:'Revê os contactos e o histórico da ficha',sem_dados:'Sem dados claros para a ficha',
+  falhou:'Não foi possível criar as notas',sem_saldo:'Aguarda saldo da equipa. Nova tentativa amanhã.'};
+export function ligarChamada({api,area,admin,aoGuardarNotas}){
   const joana=area==='joana',nome=joana?'Joana Pereira':'Luís Pasadas';
   const dt=new Intl.DateTimeFormat('pt-PT',{timeZone:joana?'Atlantic/Azores':'Europe/Lisbon',dateStyle:'short',timeStyle:'short'});
   return c=>{
@@ -41,7 +44,12 @@ export function ligarChamada({api,area,admin}){
         fechado=true;clearTimeout(timer);for(const u of urls)URL.revokeObjectURL(u);urls.clear();
         dialog.remove();window.removeEventListener('pagehide',parar);document.removeEventListener('comercial:sair',parar);
       };
-      dialog.onclose=parar;
+      let reverFicha=false;
+      dialog.onclose=()=>{
+        const atualizar=!fechado&&reverFicha;
+        parar();
+        if(atualizar)aoGuardarNotas?.(c.id);
+      };
       window.addEventListener('pagehide',parar);document.addEventListener('comercial:sair',parar);
       document.body.append(dialog);dialog.showModal();
       function trancar(v){
@@ -69,7 +77,7 @@ export function ligarChamada({api,area,admin}){
       }
       function historico(rows){
         const anteriores=rows.filter(d=>!d.ativa);
-        const chaveLista=anteriores.map(d=>[d.id,d.estado,d.audio,d.segundos,d.identificacao].join(':')).join(',');
+        const chaveLista=anteriores.map(d=>[d.id,d.estado,d.audio,d.segundos,d.identificacao,d.notasVoz].join(':')).join(',');
         if(lista.dataset.valor===chaveLista)return;
         lista.dataset.valor=chaveLista;
         lista.replaceChildren();
@@ -80,6 +88,16 @@ export function ligarChamada({api,area,admin}){
           const texto=tag('div');
           texto.append(tag('strong',dt.format(d.inicio)+' · '+(estados[d.estado]||'Terminada')),tag('p',(registos[d.audio]||'Sem gravação')+duracao(d.segundos)));
           if(joana&&d.identificacao)texto.append(tag('p',d.identificacao==='operador'?'Origem · número da Joana':'Origem · número da Daniela'));
+          if(joana&&d.gravada&&resumos[d.notasVoz]){
+            texto.append(tag('p',resumos[d.notasVoz]));
+            if(['guardado','rever'].includes(d.notasVoz))reverFicha=true;
+            if(!admin&&['disponivel','falhou','sem_dados'].includes(d.notasVoz)){
+              texto.append(botao(d.notasVoz==='disponivel'?'Criar notas':'Tentar de novo',()=>{
+                if(confirm('Ambos autorizaram a análise desta gravação pela OpenAI para registar contactos, pessoas e necessidades na ficha e preparar emails? Confirma apenas se tens essa autorização. Nenhum email será enviado.'))
+                  executar({acao:'analisar',id:d.id,confirmo:true});
+              },'tv-ouvir'));
+            }
+          }
           row.append(texto);
           if(d.gravada){const b=botao('Ouvir',()=>ouvir(d,b),'tv-ouvir');row.append(b)}
           lista.append(row);
@@ -88,7 +106,7 @@ export function ligarChamada({api,area,admin}){
       async function executar(x){
         if(ocupado||fechado||admin)return;
         atual++;clearTimeout(timer);trancar(true);aviso.textContent='';
-        status.textContent=({ligar:'A verificar a ligação…',gravar:'A confirmar o início da gravação…',parar:'A parar a gravação…'})[x.acao];
+        status.textContent=({ligar:'A verificar a ligação…',gravar:'A confirmar o início da gravação…',parar:'A parar a gravação…',analisar:'A pedir as notas da chamada…'})[x.acao];
         let resposta;
         try{
           const r=await pedir(x);
@@ -113,7 +131,7 @@ export function ligarChamada({api,area,admin}){
         linhas=r.chamadas;
         const ativa=r.chamadas.find(d=>d.ativa),k=[ativa?.id,ativa?.estado,ativa?.audio,r.motivo].join('/');
         historico(r.chamadas);
-        if(ativa||r.chamadas.some(d=>d.audio==='a_processar'&&Date.now()-d.inicio<1200000))agendar(ativa?3000:6000);
+        if(ativa||r.chamadas.some(d=>d.audio==='a_processar'&&Date.now()-d.inicio<1200000||['pendente','a_analisar'].includes(d.notasVoz)))agendar(ativa?3000:6000);
         if(ultimo===k)return;
         ultimo=k;
         acoes.replaceChildren();
@@ -139,10 +157,10 @@ export function ligarChamada({api,area,admin}){
             tag('p','Parar mantém a chamada. Se alguém retirar a autorização, para a gravação de imediato. Fechar esta janela não a interrompe.'));
         }else if(ativa.audio==='nenhum'){
           acoes.append(tag('strong','Gravação opcional no Telegram ou aqui'),
-            tag('p','«Posso gravar o resto da conversa para documentar o seu pedido? O áudio fica guardado na Twilio, acessível a mim e ao Pedro. Podemos continuar sem gravar ou parar a qualquer momento.»'),
+            tag('p',joana?'«Posso gravar o resto da conversa e usar IA para registar os seus contactos e o pedido na ficha e preparar o email? O áudio fica na Twilio, acessível a mim e ao Pedro, e é processado pela OpenAI. Podemos continuar sem gravar ou parar quando quiser.»':'«Posso gravar o resto da conversa para documentar o seu pedido? O áudio fica guardado na Twilio, acessível a mim e ao Pedro. Podemos continuar sem gravar ou parar a qualquer momento.»'),
             tag('p','Se ambos aceitarem, toca uma vez no cartão do Telegram ou aqui. Só depois de um sim claro. Sem resposta, continua sem gravar.'),
             botao('Ambos autorizámos · Iniciar gravação',()=>executar({
-              acao:'gravar',id:ativa.id,aceito:true,clienteAceitou:true
+              acao:'gravar',id:ativa.id,aceito:true,clienteAceitou:true,...(joana?{notasVoz:true}:{})
             }),'tv-primario'),
             tag('p','No Telegram, usa /gravacao para recuperar o cartão. A gravação só começa após confirmação. Sem treino de IA nem avaliação de desempenho.'));
         }else acoes.append(tag('p','Para terminar a chamada, desliga no telemóvel.'));

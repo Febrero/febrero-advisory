@@ -1,5 +1,5 @@
 import {ligarDaniela} from './daniela.js?v=origem1';
-import {ligarChamada} from './telefonar.js?v=origem2';
+import {ligarChamada} from './telefonar.js?v=joana2';
 import {estados,bloqueada,idValido,numero,pesquisar,ordenar} from './acores/empresas.js?v=3';
 import {ligarConversas} from './conversas.js?v=1';
 

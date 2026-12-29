@@ -1,9 +1,10 @@
 // O utilizador é validado no servidor. O fragmento só escolhe a sessão deste navegador.
 import {ligarDaniela} from '../daniela.js?v=origem1';
-import {ligarChamada} from '../telefonar.js?v=origem2';
+import {ligarChamada} from '../telefonar.js?v=joana2';
+import {ligarRegras} from './regras.js?v=joana2';
 import {ligarConversas} from '../conversas.js?v=1';
 import {estados as states,bloqueada as blocked,normalizar as semAcentos,numero,pesquisar,ordenar,idValido,categoria,pessoas} from './empresas.js?v=3';
-import {lerContacto,preencherContacto,marcarErro,limparErro,ligarContactos,outroContacto} from './contacto.js?v=2';
+import {lerContacto,preencherContacto,marcarErro,limparErro,ligarContactos,outroContacto} from './contacto.js?v=joana2';
 import {ligarImportacao} from './importar.js?v=1';
 const API='https://lisboa-concierge-production.up.railway.app/api/comercial/acores';
 const SESSAO='febrero.comercial.acores';
@@ -58,7 +59,18 @@ function linksTeste(result){
 }
 const daniela=ligarDaniela({raiz:$('emails-comerciais'),api:request,quando,admin,area:'joana',aoEnviar:aposEnvio});
 const conversas=ligarConversas({api:request});
-const botaoChamada=ligarChamada({api:request,area:'joana',admin});
+const regras=ligarRegras({api:request,admin});
+const botaoChamada=ligarChamada({api:request,area:'joana',admin,aoGuardarNotas:async id=>{
+ if(!user||saving||testing||!token)return;
+ if(!await reload()||active?.id!==id||!$('sheet').open)return;
+ const nova=user.empresas.find(v=>v.id===id);
+ if(!nova||nova.versao===active.versao)return;
+ if(dirty||edited||saving||testing||trial||outroContacto()){
+  msg('detailMsg','A Daniela atualizou a ficha. Copia as alterações por guardar e volta a abrir a ficha para rever as notas da chamada.',true);
+  return;
+ }
+ detail(nova);
+}});
 const limparImportacao=ligarImportacao({api:request,avisar:msg,autorizado:()=>!!token&&!!user&&!loading&&!saving&&!$('sheet').open,
  atualizar:async(resumo,incerto=false)=>{
   if(!incerto){view='all';$('query').value=$('where').value=$('status').value=$('category').value=''}
@@ -216,7 +228,7 @@ async function reload(){
   $('loading').hidden=$('sign').hidden=true;$('dashboard').hidden=$('actions').hidden=false;
   $('identity').textContent=admin?'Pedro · Equipa de '+sig:sig+' · Construção';
   $('back').hidden=!admin;msg('notice');
-  daniela.sincronizar(d);conversas.ativar();
+  daniela.sincronizar(d);conversas.ativar();regras.ativar();
   const cat=$('category').value;
   const tipos=new Map();
   for(const s of ['Açores','Lisboa',...d.empresas.map(categoria)])if(!tipos.has(semAcentos(s)))tipos.set(semAcentos(s),s);
@@ -352,9 +364,12 @@ function resultChanged(){
   numero(active)!==numero({telefone:$('phone').value}));
  $('prepare').hidden=!active?.id||v==='recusou'||stale||blocked(active)||mudou;
  $('companyLinks').hidden=$('prepare').hidden;
+ const referencia=mudou&&!$('recipient').value.trim()&&!$('phone').value.trim();
  $('applyPerson').hidden=!mudou||stale||v==='recusou';
+ $('applyPerson').textContent=referencia?'Guardar ficha':'Guardar ficha e usar';
  $('switchPerson').disabled=$('applyPerson').disabled=saving||testing||stale;
- $('switchHint').textContent=stale?'Atualiza a ficha antes de continuar.':mudou?'Guarda a ficha para usar esta pessoa. Não será enviada nenhuma mensagem.':
+ $('switchHint').textContent=stale?'Atualiza a ficha antes de continuar.':referencia?'Sem dados diretos, a pessoa fica na ficha e mantém-se o contacto principal.':
+  mudou?'Guarda a ficha para usar esta pessoa. Não será enviada nenhuma mensagem.':
   [active?.email,active?.telefone].filter(Boolean).join(' · ');
  if(v==='recusou'||mudou)$('editor').hidden=true
 }
@@ -399,7 +414,7 @@ function detail(c={estado:'nova',categoria:$('category').value||'Açores'}){
  $('history').hidden=!history.length;
  for(const h of history){
   const card=node('div');
-  const autor=({pedro:'Pedro',joana:'Joana'})[semAcentos(h.por)]||'Equipa';
+  const autor=({pedro:'Pedro',joana:'Joana',daniela:'Daniela'})[semAcentos(h.por)]||'Equipa';
   card.append(node('small',[quando(h.em),autor,states[h.estado]||'Atualização'].filter(Boolean).join(' · ')));
   if(h.nota)card.append(node('p',h.nota));
   $('records').append(card)
