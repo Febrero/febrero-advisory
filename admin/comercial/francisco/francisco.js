@@ -1,4 +1,4 @@
-import {ligarDaniela} from '../daniela.js?v=carteira1';
+import {ligarDaniela} from '../daniela.js?v=pedido1';
 import {criarCampos,ligarImportacao} from './importar.js?v=1';
 import {ligarGrupo} from './whatsapp.js?v=2';
 

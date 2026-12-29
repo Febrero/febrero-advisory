@@ -20,7 +20,12 @@ function campo(rotulo,valor,max,linhas=0) {
   label.append(input);
   return {label,input};
 }
-const badge=e=>elem('span',estados.get(e.estado),'dm-badge dm-'+e.estado);
+const entregas=new Map([['aceite','Aceite pelo servidor'],['submetido','Submetido'],['devolvido','Devolvido'],['atrasado','Entrega atrasada'],['falha','Falha na entrega'],['suprimido','Suprimido'],['queixa','Queixa']]);
+const badge=e=>{
+  const erro=['devolvido','falha','suprimido','queixa'].includes(e.entrega);
+  return elem('span',e.estado==='enviado'?(entregas.get(e.entrega)||'Submetido'):estados.get(e.estado),
+    'dm-badge dm-'+(erro?'falhou':e.entrega==='submetido'||e.entrega==='atrasado'?'enviando':e.estado));
+};
 const validar=(e,caixa)=>e && norm(e.de)===norm(caixa) && typeof e.id==='string' && e.id &&
   Number.isSafeInteger(e.versao) && estados.has(e.estado) && [e.para,e.assunto,e.texto].every(x=>typeof x==='string');
 
@@ -202,7 +207,7 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
     const enderecos=elem('dl');
     enderecos.append(elem('dt','De'),elem('dd',e.de),elem('dt','Para'),elem('dd',e.para));
     caixaEmail.append(enderecos,elem('h3',e.assunto),elem('p',e.texto,'dm-texto'));
-    const linha=elem('p',[e.resposta?'Resposta':'',e.por,quando(e.atualizado||e.criado),'v'+e.versao].filter(Boolean).join(' · '),'dm-ajuda');
+    const linha=elem('p',[e.resposta?'Resposta':e.origemPedido,e.por,e.canal,e.mx,quando(e.atualizado||e.criado),'v'+e.versao].filter(Boolean).join(' · '),'dm-ajuda');
     const botoes=elem('div','','dm-opcoes dm-acoes');
     pagina.replaceChildren(topo,elem('h2',e.empresa||e.para),linha,caixaEmail);
     if(e.estado==='pendente'){
@@ -216,9 +221,19 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
       });
       const mudanca=elem('div','','dm-rever');
       mudanca.append(instrucao.label,rever);
+      const origem=elem('select','','dm-btn');
+      if(e.exigePedido){
+        const label=elem('label','Confirmo que pediram este email para '+e.para,'dm-ajuda');
+        for(const [id,nome] of [['','Como foi pedido?'],['telefone','Por telefone'],['mensagem','Por mensagem'],['presencial','Pessoalmente']]){
+          const opcao=elem('option',nome);opcao.value=id;origem.append(opcao)
+        }
+        label.append(origem);pagina.append(label)
+      }
       const enviar=botao('✅ Enviar',()=>{
         if(alterado){mensagem('Aplica ou apaga o pedido de alteração antes de aprovar.',true);instrucao.input.focus();return}
-        if(confirm('Enviar agora de '+e.de+' para '+e.para+'?\n\n'+e.assunto+'\n\nEsta aprovação envia diretamente o email.'))executar({acao:'enviar'},null,e);
+        if(e.exigePedido&&!origem.value){mensagem('Confirma a origem do pedido. Se não pediram este email, escolhe Ignorar.',true);origem.focus();return}
+        const atestado=e.exigePedido?{origem:origem.value,confirmado:true,para:e.para}:undefined;
+        if(confirm('Enviar agora de '+e.de+' para '+e.para+'?\n\n'+e.assunto+'\n\nEsta aprovação envia diretamente o email.'))executar({acao:'enviar',atestado},null,e);
       },'dm-enviar');
       const editar=botao('✏️ Editar',()=>{if(podeSair())edicao(e)});
       const ignorar=botao('🚫 Ignorar',()=>{
@@ -228,7 +243,9 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
       pagina.append(mudanca,elem('p','Confirma que a empresa pediu o email e que o endereço está certo. A aprovação envia diretamente, sem segunda validação.','dm-ajuda'));
     }else{
       const estado={
-        enviado:'Envio aceite. Este cartão já não permite repetir o envio.',
+        enviado:e.entrega==='aceite'?'O servidor de destino aceitou o email. A pasta de destino é desconhecida.':
+          e.entrega&&e.entrega!=='submetido'?'Não repitas o envio. Confirma o estado da entrega antes de voltar a contactar.':
+          'O fornecedor recebeu o pedido de envio. Ainda não há confirmação do servidor de destino. Não repitas o envio.',
         enviando:'A enviar. Atualiza o histórico antes de avançar.',
         incerto:'A entrega ficou por confirmar. Verifica o envio com o Pedro antes de repetir o pedido.',
         falhou:'O serviço não confirmou o envio. Verifica o motivo com o Pedro.',
@@ -274,7 +291,7 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
       if(r.aviso)mensagem(r.aviso);
       if(body.acao==='enviar'&&e.estado==='enviado'&&aoEnviar){
         Promise.resolve().then(()=>aoEnviar(e)).catch(()=>{
-          if(geracao===sessao&&dialogo.open)mensagem('O email foi enviado. Atualiza o painel para consultar o registo.',true);
+          if(geracao===sessao&&dialogo.open)mensagem('Email submetido. Atualiza o painel para consultar o registo.',true);
         });
       }
     }catch(err){

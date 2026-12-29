@@ -1,6 +1,6 @@
 // O servidor resolve o utilizador em cada pedido. O fragmento apenas escolhe a sessão local.
-import {ligarDaniela} from './daniela.js?v=giga1';
-import {ligarEquipa} from './equipa.js?v=contactos3';
+import {ligarDaniela} from './daniela.js?v=pedido1';
+import {ligarEquipa} from './equipa.js?v=pedido1';
 import {ligarChamada} from './telefonar.js?v=3';
 const API = "https://lisboa-concierge-production.up.railway.app/api/comercial";
 const LINK_LUIS = "https://www.gigacorp.pt/marcar/luis/";
