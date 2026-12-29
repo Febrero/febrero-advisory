@@ -1,5 +1,5 @@
 // O utilizador é validado no servidor. O fragmento só escolhe a sessão deste navegador.
-import {ligarDaniela} from '../daniela.js?v=edicao1';
+import {ligarDaniela} from '../daniela.js?v=origem1';
 import {ligarChamada} from '../telefonar.js?v=origem2';
 import {ligarConversas} from '../conversas.js?v=1';
 import {estados as states,bloqueada as blocked,normalizar as semAcentos,numero,pesquisar,ordenar,idValido,categoria,pessoas} from './empresas.js?v=3';

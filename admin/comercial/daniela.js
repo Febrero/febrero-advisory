@@ -251,25 +251,36 @@ export function ligarDaniela({raiz,api,quando,admin,area,aoEnviar,perfil}) {
       const alternativa=elem('details','','dm-alternativa');
       alternativa.append(elem('summary','Pedir à Daniela para reescrever'),mudanca);
       pagina.append(alternativa);
-      const origem=elem('select','','dm-btn');
-      if(e.exigePedido){
-        const label=elem('label','Confirmo que pediram este email para '+e.para,'dm-ajuda');
-        for(const [id,nome] of [['','Como foi pedido?'],['telefone','Por telefone'],['mensagem','Por mensagem'],['presencial','Pessoalmente']]){
-          const opcao=elem('option',nome);opcao.value=id;origem.append(opcao)
-        }
-        label.append(origem);pagina.append(label)
-      }
+      let origem='';
       const enviar=botao('✅ Enviar',()=>{
         if(alterado){alternativa.open=true;mensagem('Aplica ou apaga o pedido de alteração antes de aprovar.',true);instrucao.input.focus();return}
-        if(e.exigePedido&&!origem.value){mensagem('Confirma a origem do pedido. Se não pediram este email, escolhe Ignorar.',true);origem.focus();return}
-        const atestado=e.exigePedido?{origem:origem.value,confirmado:true,para:e.para}:undefined;
+        if(e.exigePedido&&!origem)return;
+        const atestado=e.exigePedido?{origem,confirmado:true,para:e.para}:undefined;
         if(confirm('Enviar agora de '+e.de+' para '+e.para+'?\n\n'+e.assunto+'\n\nEsta aprovação envia diretamente o email.'))executar({acao:'enviar',atestado},null,e);
       },'dm-enviar');
+      if(e.exigePedido){
+        enviar.hidden=true;
+        const grupo=elem('fieldset','','dm-pedido'),opcoes=elem('div','','dm-origens');
+        const ajuda=elem('p','Escolhe uma opção para mostrar o botão Enviar. Se não pediram o email, escolhe Ignorar.','dm-ajuda');
+        ajuda.setAttribute('role','status');
+        for(const [id,rotulo] of [['telefone','Telefone'],['mensagem','Mensagem'],['presencial','Presencial']]){
+          const opcao=botao(rotulo,()=>{
+            origem=id;
+            for(const b of opcoes.children)b.setAttribute('aria-pressed',String(b===opcao));
+            ajuda.textContent='Confirmaste o pedido por '+(id==='presencial'?'contacto presencial':id)+'. Revê o email e toca em Enviar.';
+            enviar.hidden=false;
+          });
+          opcao.setAttribute('aria-pressed','false');
+          opcoes.append(opcao);
+        }
+        grupo.append(elem('legend','Como pediram este email para '+e.para+'?'),opcoes,ajuda);
+        pagina.append(grupo);
+      }
       const ignorar=botao('🚫 Ignorar',()=>{
         if(confirm('Ignorar o rascunho para '+e.para+'? O email fica no histórico e não será enviado.'))executar({acao:'ignorar'},null,e)
       },'dm-ignorar');
       botoes.append(enviar,ignorar);
-      pagina.append(elem('p','Confirma o endereço e o texto final antes de enviar.','dm-ajuda'));
+      if(!e.exigePedido)pagina.append(elem('p','Confirma o endereço e o texto final antes de enviar.','dm-ajuda'));
     }else{
       const estado={
         enviado:e.entrega==='aceite'?'O servidor de destino aceitou o email. A pasta de destino é desconhecida.':
